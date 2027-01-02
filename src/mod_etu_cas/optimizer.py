@@ -1,0 +1,701 @@
+"""Gurobi (gurobipy) weekly timetable optimizer for MOD.ETU.CAS.
+
+Supports two SQLite modes automatically:
+  1. Normalized mode: reads SESSIONS_MASTER, SESSION_GROUPS,
+     TEACHER_MODULE_ELIGIBILITY, TEACHER_AVAILABILITY, ROOM_AVAILABILITY,
+     and ROOM_TYPE_COMPATIBILITY when SESSIONS_MASTER is populated.
+  2. Provisional mode (for mod_etu_cas_provisoire.db): when SESSIONS_MASTER
+     is empty, falls back to REF_OLD_SESSIONS joined with MODULES_MASTER,
+     GROUPS_MASTER, ROOM_MASTER, TEACHER_MASTER, and TIME_SLOTS_MASTER.
+
+Hard constraints:
+  1. Each session is scheduled exactly once.
+  2. At most one session per room and weekly (day, slot).
+  3. At most one session per assigned teacher and weekly (day, slot).
+  4. At most one session per student group and weekly (day, slot).
+
+Usage:
+    python optimizer.py --db docs/mod_etu_cas_provisoire.db --inspect
+    python optimizer.py --db docs/mod_etu_cas_provisoire.db --dry-run
+    python optimizer.py --db docs/mod_etu_cas_provisoire.db
+    python optimizer.py --db docs/mod_etu_cas_provisoire.db --specialty 2MIR-M1
+    python optimizer.py --db docs/mod_etu_cas_provisoire.db --export-csv timetable.csv
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import sqlite3
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable
+
+DB_EXTENSIONS = (".db", ".sqlite", ".sqlite3")
+DEFAULT_DAYS = ("Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Samedi")
+
+
+@dataclass(frozen=True)
+class TimeSlot:
+    id: str
+    day: str
+    slot_num: int
+    period: str
+    penalty: float = 0.0
+
+
+@dataclass(frozen=True)
+class Room:
+    id: str
+    name: str
+    room_type: str | None  # None in provisional DB => compatible with any type
+    capacity: int | None   # None in provisional DB => capacity check skipped
+
+
+@dataclass(frozen=True)
+class Teacher:
+    id: str
+    name: str
+    unavailable_slots: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
+class Group:
+    id: str
+    name: str
+    specialty_year_id: str
+    size: int | None = None
+
+
+@dataclass(frozen=True)
+class Session:
+    id: str
+    module_id: str
+    module_name: str
+    specialty_year_id: str
+    session_type: str  # "Cours", "TD", "TP"
+    groups: tuple[str, ...]
+    eligible_teachers: tuple[str, ...]  # Teacher IDs; empty => unassigned (TBD)
+    preferred_room: str | None = None
+    preferred_slot: str | None = None
+
+
+@dataclass(frozen=True)
+class ProblemData:
+    mode: str
+    sessions: list[Session]
+    rooms: list[Room]
+    teachers: list[Teacher]
+    groups: list[Group]
+    timeslots: list[TimeSlot]
+    room_type_compat: dict[str, set[str]]  # room_type_id -> allowed session_types
+    unavailable_room_slots: dict[str, set[str]]  # room_id -> unavailable slot_ids
+    warnings: list[str]
+
+
+def find_database_in_docs(docs_dir: str | Path = "docs") -> Path:
+    """Locate a SQLite database file inside the project's docs/ folder."""
+    candidates = [
+        Path(docs_dir),
+        Path(__file__).resolve().parent.parent / docs_dir,
+        Path(__file__).resolve().parent / docs_dir,
+    ]
+    checked: list[Path] = []
+    for folder in candidates:
+        if folder in checked:
+            continue
+        checked.append(folder)
+        if not folder.is_dir():
+            continue
+        matches = sorted(
+            p for p in folder.rglob("*")
+            if p.is_file() and p.suffix.lower() in DB_EXTENSIONS
+        )
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            match_list = "\n  - ".join(str(m) for m in matches)
+            raise ValueError(
+                f"Multiple database files found in '{folder}'. "
+                f"Pass one explicitly with --db:\n  - {match_list}"
+            )
+    searched = ", ".join(str(c) for c in checked)
+    raise FileNotFoundError(
+        f"No SQLite database ({', '.join(DB_EXTENSIONS)}) found in: {searched}"
+    )
+
+
+def inspect_sqlite_schema(db_path: Path) -> list[str]:
+    """Print tables, row counts, and column names from a SQLite database."""
+    if not db_path.is_file():
+        raise FileNotFoundError(f"Database file not found: {db_path}")
+
+    with sqlite3.connect(db_path) as conn:
+        cur = conn.cursor()
+        tables = [
+            row[0]
+            for row in cur.execute(
+                "SELECT name FROM sqlite_master "
+                "WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            ).fetchall()
+        ]
+        print(f"Database: {db_path}")
+        for table in tables:
+            count = cur.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+            cols = [
+                f"{row[1]} ({row[2] or 'ANY'})"
+                for row in cur.execute(f'PRAGMA table_info("{table}")').fetchall()
+            ]
+            print(f"- {table} ({count} rows): {', '.join(cols)}")
+        return tables
+
+
+def _make_slot_id(day: str, slot_num: int) -> str:
+    return f"{day}_{slot_num}"
+
+
+def _slot_penalty(day: str, slot_num: int) -> float:
+    """Soft preference: avoid Samedi and late afternoon slots (slot 5-6)."""
+    penalty = 0.0
+    if day == "Samedi":
+        penalty += 3.0
+    if slot_num == 5:
+        penalty += 0.5
+    elif slot_num >= 6:
+        penalty += 2.0
+    return penalty
+
+
+def load_from_sqlite(
+    db_path: Path,
+    specialty_filter: str | None = None,
+    include_saturday: bool = True,
+) -> ProblemData:
+    """Load MOD.ETU.CAS timetable data from SQLite.
+
+    Automatically uses SESSIONS_MASTER when populated, otherwise falls back to
+    REF_OLD_SESSIONS (provisional mode).
+    """
+    if not db_path.is_file():
+        raise FileNotFoundError(f"Database file not found: {db_path}")
+
+    warnings: list[str] = []
+
+    with sqlite3.connect(db_path) as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+
+        # 1. Time slots (day x TIME_SLOTS_MASTER)
+        slot_rows = cur.execute(
+            "SELECT slot_id, start_time, end_time FROM TIME_SLOTS_MASTER ORDER BY slot_id"
+        ).fetchall()
+        period_to_num: dict[str, int] = {}
+        days = DEFAULT_DAYS if include_saturday else DEFAULT_DAYS[:-1]
+        timeslots: list[TimeSlot] = []
+        for row in slot_rows:
+            snum = int(row["slot_id"])
+            period = f"{row['start_time']}-{row['end_time']}"
+            period_to_num[period] = snum
+        for day in days:
+            for row in slot_rows:
+                snum = int(row["slot_id"])
+                period = f"{row['start_time']}-{row['end_time']}"
+                timeslots.append(
+                    TimeSlot(
+                        id=_make_slot_id(day, snum),
+                        day=day,
+                        slot_num=snum,
+                        period=period,
+                        penalty=_slot_penalty(day, snum),
+                    )
+                )
+
+        # 2. Rooms + availability + compatibility
+        room_rows = cur.execute(
+            "SELECT room_id, name, capacity, room_type_id FROM ROOM_MASTER ORDER BY room_id"
+        ).fetchall()
+        rooms = [
+            Room(
+                id=r["room_id"],
+                name=r["name"],
+                room_type=r["room_type_id"],
+                capacity=r["capacity"],
+            )
+            for r in room_rows
+        ]
+        if any(r.room_type is None for r in rooms):
+            warnings.append(
+                "ROOM_MASTER.room_type_id is NULL for some rooms; "
+                "room-type filtering is relaxed for those rooms."
+            )
+        if any(r.capacity is None for r in rooms):
+            warnings.append(
+                "ROOM_MASTER.capacity is NULL for some rooms; "
+                "capacity checking is skipped where capacity or group size is NULL."
+            )
+
+        room_type_compat: dict[str, set[str]] = defaultdict(set)
+        for row in cur.execute(
+            "SELECT room_type_id, session_type FROM ROOM_TYPE_COMPATIBILITY"
+        ).fetchall():
+            room_type_compat[row["room_type_id"]].add(row["session_type"])
+
+        unavailable_room_slots: dict[str, set[str]] = defaultdict(set)
+        for row in cur.execute(
+            "SELECT room_id, day, slot_id FROM ROOM_AVAILABILITY WHERE available = 0"
+        ).fetchall():
+            unavailable_room_slots[row["room_id"]].add(
+                _make_slot_id(row["day"], int(row["slot_id"]))
+            )
+
+        # 3. Teachers + availability
+        teacher_unavail: dict[str, set[str]] = defaultdict(set)
+        for row in cur.execute(
+            "SELECT teacher_id, day, slot_id FROM TEACHER_AVAILABILITY WHERE available = 0"
+        ).fetchall():
+            teacher_unavail[row["teacher_id"]].add(
+                _make_slot_id(row["day"], int(row["slot_id"]))
+            )
+
+        teacher_rows = cur.execute(
+            "SELECT teacher_id, nom, prenom FROM TEACHER_MASTER ORDER BY teacher_id"
+        ).fetchall()
+        teachers = [
+            Teacher(
+                id=t["teacher_id"],
+                name=f"{t['nom']} {t['prenom']}".strip() if t["prenom"] else t["nom"],
+                unavailable_slots=frozenset(teacher_unavail.get(t["teacher_id"], ())),
+            )
+            for t in teacher_rows
+        ]
+
+        # 4. Groups (mapped to specialty_year_id via SECTIONS_MASTER)
+        group_rows = cur.execute(
+            """
+            SELECT g.group_id, g.name, g.student_count, s.specialty_year_id
+            FROM GROUPS_MASTER g
+            JOIN SECTIONS_MASTER s ON s.section_id = g.section_id
+            ORDER BY g.group_id
+            """
+        ).fetchall()
+        groups = [
+            Group(
+                id=g["group_id"],
+                name=g["group_id"],
+                specialty_year_id=g["specialty_year_id"],
+                size=g["student_count"],
+            )
+            for g in group_rows
+        ]
+        groups_by_sy: dict[str, list[str]] = defaultdict(list)
+        for g in groups:
+            groups_by_sy[g.specialty_year_id].append(g.id)
+
+        # 5. Sessions (Normalized mode vs Provisional REF_OLD_SESSIONS mode)
+        master_count = cur.execute("SELECT COUNT(*) FROM SESSIONS_MASTER").fetchone()[0]
+        sessions: list[Session] = []
+
+        if master_count > 0:
+            mode = "NORMALIZED (SESSIONS_MASTER)"
+            sess_groups: dict[str, list[str]] = defaultdict(list)
+            for row in cur.execute(
+                "SELECT session_id, group_id FROM SESSION_GROUPS ORDER BY group_id"
+            ).fetchall():
+                sess_groups[row["session_id"]].append(row["group_id"])
+
+            elig_map: dict[tuple[str, str], list[str]] = defaultdict(list)
+            for row in cur.execute(
+                "SELECT module_id, session_type, teacher_id "
+                "FROM TEACHER_MODULE_ELIGIBILITY ORDER BY teacher_id"
+            ).fetchall():
+                elig_map[(row["module_id"], row["session_type"])].append(row["teacher_id"])
+
+            query = """
+                SELECT sm.session_id, sm.module_id, sm.session_type,
+                       mm.name AS module_name, mm.specialty_year_id
+                FROM SESSIONS_MASTER sm
+                JOIN MODULES_MASTER mm ON mm.module_id = sm.module_id
+                ORDER BY sm.session_id
+            """
+            for row in cur.execute(query).fetchall():
+                if specialty_filter and row["specialty_year_id"] != specialty_filter:
+                    continue
+                g_ids = tuple(sess_groups.get(row["session_id"], ()))
+                t_ids = tuple(elig_map.get((row["module_id"], row["session_type"]), ()))
+                if not t_ids:
+                    warnings.append(
+                        f"No eligible teacher in TEACHER_MODULE_ELIGIBILITY for "
+                        f"{row['session_id']} ({row['module_id']} {row['session_type']}); "
+                        "treating teacher as TBD."
+                    )
+                sessions.append(
+                    Session(
+                        id=row["session_id"],
+                        module_id=row["module_id"],
+                        module_name=row["module_name"],
+                        specialty_year_id=row["specialty_year_id"],
+                        session_type=row["session_type"],
+                        groups=g_ids,
+                        eligible_teachers=t_ids,
+                    )
+                )
+        else:
+            mode = "PROVISIONAL (REF_OLD_SESSIONS)"
+            warnings.append(
+                "SESSIONS_MASTER is empty; loading reference sessions from "
+                "REF_OLD_SESSIONS as a provisional baseline."
+            )
+            query = """
+                SELECT r.ref_id, r.module_id, r.session_type, r.day, r.time_slot,
+                       r.room, r.teacher_id, mm.name AS module_name, mm.specialty_year_id
+                FROM REF_OLD_SESSIONS r
+                JOIN MODULES_MASTER mm ON mm.module_id = r.module_id
+                ORDER BY r.ref_id
+            """
+            unassigned_count = 0
+            multi_group_td_counter: dict[tuple[str, str], int] = defaultdict(int)
+            for row in cur.execute(query).fetchall():
+                if specialty_filter and row["specialty_year_id"] != specialty_filter:
+                    continue
+                if row["day"] not in days:
+                    continue
+
+                sy_groups = groups_by_sy.get(row["specialty_year_id"], [])
+                if row["session_type"] == "Cours" or len(sy_groups) <= 1:
+                    assigned_groups = tuple(sy_groups)
+                else:
+                    # REF_OLD_SESSIONS does not store an explicit group_id column;
+                    # round-robin across the specialty's groups for TD/TP sessions.
+                    key = (row["module_id"], row["session_type"])
+                    idx = multi_group_td_counter[key] % len(sy_groups)
+                    multi_group_td_counter[key] += 1
+                    assigned_groups = (sy_groups[idx],)
+
+                if row["teacher_id"]:
+                    t_ids = (row["teacher_id"],)
+                else:
+                    t_ids = ()
+                    unassigned_count += 1
+
+                snum = period_to_num.get(row["time_slot"])
+                pref_slot = (
+                    _make_slot_id(row["day"], snum) if snum is not None else None
+                )
+                sessions.append(
+                    Session(
+                        id=row["ref_id"],
+                        module_id=row["module_id"],
+                        module_name=row["module_name"],
+                        specialty_year_id=row["specialty_year_id"],
+                        session_type=row["session_type"],
+                        groups=assigned_groups,
+                        eligible_teachers=t_ids,
+                        preferred_room=row["room"],
+                        preferred_slot=pref_slot,
+                    )
+                )
+
+            if unassigned_count:
+                warnings.append(
+                    f"{unassigned_count} session(s) have NULL teacher_id; "
+                    "scheduled as TBD without teacher conflict blocking."
+                )
+
+    return ProblemData(
+        mode=mode,
+        sessions=sessions,
+        rooms=rooms,
+        teachers=teachers,
+        groups=groups,
+        timeslots=timeslots,
+        room_type_compat=dict(room_type_compat),
+        unavailable_room_slots=dict(unavailable_room_slots),
+        warnings=warnings,
+    )
+
+
+def _is_room_compatible(
+    room: Room,
+    session: Session,
+    group_by_id: dict[str, Group],
+    room_type_compat: dict[str, set[str]],
+) -> bool:
+    if room.room_type is not None and room_type_compat:
+        allowed = room_type_compat.get(room.room_type, set())
+        if session.session_type not in allowed:
+            return False
+
+    if room.capacity is not None:
+        sizes = [group_by_id[gid].size for gid in session.groups if gid in group_by_id]
+        if sizes and all(sz is not None for sz in sizes):
+            if room.capacity < sum(sz for sz in sizes if sz is not None):
+                return False
+    return True
+
+
+def build_and_solve_timetable(
+    data: ProblemData,
+    time_limit_sec: int = 60,
+    keep_reference_bonus: float = 0.25,
+) -> list[dict[str, str]]:
+    """Build and solve the weekly timetable MILP using Gurobi."""
+    import gurobipy as gp
+    from gurobipy import GRB
+
+    group_by_id = {g.id: g for g in data.groups}
+    room_by_id = {r.id: r for r in data.rooms}
+    teacher_by_id = {t.id: t for t in data.teachers}
+    slot_by_id = {ts.id: ts for ts in data.timeslots}
+
+    # Index feasible (session_id, room_id, teacher_id_or_TBD, slot_id) keys
+    feasible_keys: list[tuple[str, str, str, str]] = []
+    obj_cost: dict[tuple[str, str, str, str], float] = {}
+
+    for s in data.sessions:
+        compat_rooms = [
+            r for r in data.rooms
+            if _is_room_compatible(r, s, group_by_id, data.room_type_compat)
+        ]
+        if not compat_rooms:
+            raise ValueError(
+                f"No compatible room for session '{s.id}' "
+                f"({s.module_id}, {s.session_type})."
+            )
+
+        t_candidates = list(s.eligible_teachers) if s.eligible_teachers else ["TBD"]
+
+        added_for_session = 0
+        for r in compat_rooms:
+            r_unavail = data.unavailable_room_slots.get(r.id, set())
+            for tid in t_candidates:
+                t_unavail = (
+                    teacher_by_id[tid].unavailable_slots
+                    if tid != "TBD" and tid in teacher_by_id
+                    else frozenset()
+                )
+                for ts in data.timeslots:
+                    if ts.id in r_unavail or ts.id in t_unavail:
+                        continue
+                    key = (s.id, r.id, tid, ts.id)
+                    feasible_keys.append(key)
+                    cost = ts.penalty
+                    if s.preferred_slot and ts.id == s.preferred_slot:
+                        cost -= keep_reference_bonus
+                    if s.preferred_room and r.id == s.preferred_room:
+                        cost -= keep_reference_bonus
+                    obj_cost[key] = cost
+                    added_for_session += 1
+
+        if added_for_session == 0:
+            raise ValueError(f"No feasible (room, teacher, slot) for session '{s.id}'.")
+
+    model = gp.Model("MOD_ETU_CAS_Timetable")
+    model.setParam("TimeLimit", time_limit_sec)
+
+    x = model.addVars(feasible_keys, vtype=GRB.BINARY, name="x")
+
+    # Objective: minimize soft slot penalties while mildly preferring reference assignments
+    model.setObjective(
+        gp.quicksum(obj_cost[k] * x[k] for k in feasible_keys),
+        GRB.MINIMIZE,
+    )
+
+    # Constraint 1: Every session scheduled exactly once.
+    for s in data.sessions:
+        model.addConstr(
+            gp.quicksum(x.select(s.id, "*", "*", "*")) == 1,
+            name=f"assign_once_{s.id}",
+        )
+
+    # Constraint 2: Room conflict — at most one session per room and slot.
+    for r in data.rooms:
+        for ts in data.timeslots:
+            vars_in_room = x.select("*", r.id, "*", ts.id)
+            if vars_in_room:
+                model.addConstr(
+                    gp.quicksum(vars_in_room) <= 1,
+                    name=f"room_{r.id}_{ts.id}",
+                )
+
+    # Constraint 3: Teacher conflict — at most one session per real teacher and slot.
+    assigned_teacher_ids = {tid for (_, _, tid, _) in feasible_keys if tid != "TBD"}
+    for tid in assigned_teacher_ids:
+        for ts in data.timeslots:
+            vars_for_teacher = x.select("*", "*", tid, ts.id)
+            if vars_for_teacher:
+                model.addConstr(
+                    gp.quicksum(vars_for_teacher) <= 1,
+                    name=f"teacher_{tid}_{ts.id}",
+                )
+
+    # Constraint 4: Group conflict — at most one session per group and slot.
+    sessions_by_group: dict[str, set[str]] = defaultdict(set)
+    for s in data.sessions:
+        for gid in s.groups:
+            sessions_by_group[gid].add(s.id)
+
+    active_group_ids = sorted(sessions_by_group.keys())
+    keys_by_slot: dict[str, list[tuple[str, str, str, str]]] = defaultdict(list)
+    for k in feasible_keys:
+        keys_by_slot[k[3]].append(k)
+
+    for gid in active_group_ids:
+        g_sessions = sessions_by_group[gid]
+        for ts in data.timeslots:
+            vars_for_group = [
+                x[k] for k in keys_by_slot[ts.id] if k[0] in g_sessions
+            ]
+            if vars_for_group:
+                model.addConstr(
+                    gp.quicksum(vars_for_group) <= 1,
+                    name=f"group_{gid}_{ts.id}",
+                )
+
+    model.optimize()
+
+    if model.SolCount == 0:
+        raise RuntimeError(
+            f"No feasible timetable found (Gurobi status={model.Status})."
+        )
+
+    session_by_id = {s.id: s for s in data.sessions}
+    slot_order = {ts.id: i for i, ts in enumerate(data.timeslots)}
+
+    schedule: list[dict[str, str]] = []
+    for k in feasible_keys:
+        if x[k].X > 0.5:
+            s_id, r_id, tid, ts_id = k
+            s = session_by_id[s_id]
+            ts = slot_by_id[ts_id]
+            teacher_label = (
+                teacher_by_id[tid].name
+                if tid != "TBD" and tid in teacher_by_id
+                else "UNASSIGNED"
+            )
+            schedule.append({
+                "slot_id": ts.id,
+                "day": ts.day,
+                "period": ts.period,
+                "session": s.id,
+                "specialty": s.specialty_year_id,
+                "module": s.module_id,
+                "module_name": s.module_name,
+                "type": s.session_type,
+                "groups": ", ".join(s.groups),
+                "teacher": teacher_label,
+                "room": room_by_id[r_id].name,
+            })
+
+    schedule.sort(key=lambda row: (slot_order[row["slot_id"]], row["room"]))
+    return schedule
+
+
+def print_schedule(schedule: Iterable[dict[str, str]], limit: int = 40) -> None:
+    """Pretty-print the generated weekly timetable."""
+    rows = list(schedule)
+    header = (
+        f"{'Day':<9} {'Period':<12} {'Session':<8} {'Spec':<10} {'Type':<6} "
+        f"{'Groups':<18} {'Teacher':<20} {'Room':<6}"
+    )
+    print("\n" + header)
+    print("-" * len(header))
+    for row in rows[:limit]:
+        print(
+            f"{row['day']:<9} {row['period']:<12} {row['session']:<8} "
+            f"{row['specialty']:<10} {row['type']:<6} {row['groups']:<18} "
+            f"{row['teacher'][:19]:<20} {row['room']:<6}"
+        )
+    if len(rows) > limit:
+        print(f"... ({len(rows) - limit} more rows; use --export-csv to save all)")
+
+
+def export_csv(schedule: list[dict[str, str]], path: Path) -> None:
+    """Save the solved timetable to a UTF-8 CSV file."""
+    fieldnames = [
+        "day", "period", "session", "specialty", "module", "module_name",
+        "type", "groups", "teacher", "room",
+    ]
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(schedule)
+    print(f"Saved {len(schedule)} scheduled sessions to {path}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="MOD.ETU.CAS weekly timetable optimizer (Gurobi)."
+    )
+    parser.add_argument(
+        "--db",
+        type=Path,
+        default=None,
+        help="Path to SQLite database (defaults to searching docs/).",
+    )
+    parser.add_argument(
+        "--inspect",
+        action="store_true",
+        help="Print tables, row counts, and columns from the database.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Load and validate database inputs without invoking Gurobi.",
+    )
+    parser.add_argument(
+        "--specialty",
+        type=str,
+        default=None,
+        help="Filter to a single specialty_year_id (e.g., 2MIR-M1).",
+    )
+    parser.add_argument(
+        "--no-saturday",
+        action="store_true",
+        help="Exclude Saturday from available weekly time slots.",
+    )
+    parser.add_argument(
+        "--time-limit",
+        type=int,
+        default=60,
+        help="Gurobi time limit in seconds (default: 60).",
+    )
+    parser.add_argument(
+        "--export-csv",
+        type=Path,
+        default=None,
+        help="Write the solved timetable to a CSV file.",
+    )
+    args = parser.parse_args()
+
+    db_path = args.db if args.db is not None else find_database_in_docs()
+
+    if args.inspect:
+        inspect_sqlite_schema(db_path)
+        return
+
+    data = load_from_sqlite(
+        db_path,
+        specialty_filter=args.specialty,
+        include_saturday=not args.no_saturday,
+    )
+    print(f"Mode: {data.mode}")
+    print(
+        f"Loaded: {len(data.sessions)} sessions, {len(data.rooms)} rooms, "
+        f"{len(data.teachers)} teachers, {len(data.groups)} groups, "
+        f"{len(data.timeslots)} weekly slots"
+    )
+    for w in data.warnings:
+        print(f"[warning] {w}")
+
+    if args.dry_run:
+        return
+
+    schedule = build_and_solve_timetable(data, time_limit_sec=args.time_limit)
+    print_schedule(schedule)
+    if args.export_csv is not None:
+        export_csv(schedule, args.export_csv)
+
+
+if __name__ == "__main__":
+    main()
