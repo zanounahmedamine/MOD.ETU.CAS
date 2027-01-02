@@ -1,0 +1,85 @@
+{
+  "departments": [
+    {
+      "name": "Algèbre et Théorie des Nombres",
+      "description": "Le département d’Algèbre et Théorie des Nombres a été crée en 1978. L’effectif des enseignants tout corps confondus est de 40. Il est composé de 06 Professeurs, 19 Maîtres de Conférences (09 MCA, 10 MCB), 16 Maîtres-assistants ( 13 MAA, 03 MAB).\n\nC’est l’unique département d’Algèbre en Algérie.\n\nActivités pédagogiques et scientifiques\n\nLes membres du département assurent des enseignements dans différentes Ingéniorats et Licences de l’USTHB (Maths, LAC, Ing Inf, Ing ST, Maths, MI,SM, ST,SNV,GAT,GEOL,….) et certains masters. Il existe au sein du département ATN deux laboratoires de recherche, le Laboratoire d’Algèbre et Théorie des Nombres (LATN) et le Laboratoire d’Arithmétique, Codage, Combinatoire et Calcul Formel (LA3C).\n\nDifférentes spécialités existent dans ces laboratoires (Théorie des Nombres, Géométrie Algébrique, Géométrie Différentielle, Équations Différentielles dans le Champ Complexe, Analyse Complexe, Théorie des Groupes, Calcul Formel et Algorithmique, Combinatoires, Codage et Cryptographie,….).\n\nFormation\n\nIl existe au sein du département d’Algèbre et Théorie des Nombres une Licence d’Algèbre et Cryptographie (LAC) et deux Masters, Mathématiques et Applications(MA) et Arithmétique, Codage et Combinatoire(Master ACC) .\n\nLes effectifs étant, pour la Licence LAC, une centaine d’étudiants en 2ème année et une soixantaine d’étudiants en 3ème année, tandis que les Masters sont dotés d’une trentaine d’étudiants.\n\nDépartement et monde professionnel\n\nLa licence Algèbre et Cryptographie (LAC) et les deux masters Mathématiques Applications (MA) et Arithmétique Codage et Combinatoire (Master ACC) offrent des débouchés dans les différentes institutions qui utilisent le codage et la cryptographie (banques, services de sécurités de l’information, défense nationale,…) et aussi dans l’enseignement et la recherche scientifique (Théorie des Nombres, Géométrie Algébrique, Géométrie Différentielle, Codage, Cryptographie, Analyse Complexe, Equations Différentielles).",
+      "links": [
+        {
+          "text": "Licence d’Algèbre et Cryptographie (LAC)",
+          "url": "https://fmath.usthb.dz/storage/disk/algebre.pdf"
+        },
+        {
+          "text": "Mathématiques et Applications(MA)",
+          "url": "https://fmath.usthb.dz/storage/disk/Programme-Master-MA-23-24.pdf"
+        },
+        {
+          "text": "Arithmétique, Codage et Combinatoire(Master ACC)",
+          "url": "https://fmath.usthb.dz/storage/disk/Programme-Master-ACC.pdf"
+        },
+        {
+          "text": "Annuaire des enseignants du département d’Algèbre et Théorie des Nombres.",
+          "url": "https://fmath.usthb.dz/pages/annuaire-des-enseignants-du-département-d’algèbre-et-théorie-des-nombres."
+        }
+      ],
+      "source_url": "https://fmath.usthb.dz/pages/Alg%C3%A8bre-et-Th%C3%A9orie-des-Nombres",
+      "retrieved_at": "2027-01-02T11:38:12.406090+00:00"
+    },
+    {
+      "name": "Analyse",
+      "description": "Le département d’Analyse est l’une des quatre cellules de base de la faculté de Mathématiques de l’USTB. Il a pour missions principales la formation et la recherche. Il s’articule essentiellement autour de deux Laboratoires de Recherche à vocation de formation et de recherche.\n\nLaboratoire d’Analyse Mathématique et Numérique des Équations aux Dérivées Partielles (LAMNEDP):\n\nLes Equations aux Dérivées Partielles (EDP) et leurs Applications dont les objectifs sont la modélisation mathématique de problèmes issus de la physique et de la biologie. Le Laboratoire se fixe également comme objectif de prendre en charge et répondre à des problèmes liés au développement technologique et économique du pays. (Problèmes des milieux poreux, problèmes de l’eau, problèmes inverses pour la détection de manière générale, etc..).\n\nLaboratoire des systèmes Dynamiques (LSD) :\n\nLes objectifs sont multiples, mais tous liés à la notion de système dynamique tels que :\n\nL’étude des systèmes dynamiques perturbés discrets ou continus,\n\nLa modélisation de divers problèmes (physiques, biologiques, économiques,…) traduits par des équations différentielles ou aux dérivées partielles.\n\nLe Département propose également des formations en Analyse Complexe et Géométrie Différentielle en collaboration avec le Département d’Algèbre et Théorie des Nombres. Il reste ouvert aux autres unités de la Faculté et de façon générale de l’Université en participant pratiquement à la formation au niveau de toutes les Facultés.\n\nChiffres clés\n\nLe département est fort d’une centaine d’enseignants-chercheurs ; on peut en compter : 12 professeurs, 38 Maîtres de Conférences et 32 maîtres Assistants.\n\nFormation LMD et ancien régime\n\nLe Département est entré pleinement dans le système LMD et offre des formations à tous les paliers – Une licence en Mathématiques – Un Master : Equations aux Dérivées Partielles (EDP)\n\nDe plus, les formations doctorales et de Magister restent de cours jusqu’à leur extinction.",
+      "links": [
+        {
+          "text": "Annuaire des enseignants du département d’Analyse.",
+          "url": "https://fmath.usthb.dz/pages/annuaire-des-enseignants-du-département-d’analyse."
+        }
+      ],
+      "source_url": "https://fmath.usthb.dz/pages/Analyse",
+      "retrieved_at": "2027-01-02T11:38:13.574554+00:00"
+    },
+    {
+      "name": "Probabilités et statistiques",
+      "description": "Le département de Probabilités et Statistique propose un milieu d’études et de recherche stimulant qui met la réussite des étudiants au premier plan. La théorie des probabilités et la statistique mathématique sont des outils d’aide à la décision pour les phénomènes aléatoires reliés à la majorité des secteurs, voire tous les secteurs, socio-économiques et industriels. Outre cela, cette discipline est indispensable dans les études des sciences naturelles et sociales comme dans l’industrie, la technologie et l’économie.\n\nActivités pédagogiques et scientifiques\n\nLe département compte en son sein 50 enseignants chercheurs de différents grades, à savoir, les maîtres assistants, les maîtres de conférences et les professeurs. Hormis les enseignements assurés au sein de la faculté de mathématiques, lesdits enseignants interviennent, pour assurer certains modules de probabilités et/ou de statistique, dans certaines formations au sein des autres facultés de l’USTHB, aussi, pour d’autres universités et écoles.\n\nEnseignements de graduation :\n\n-Licence : Probabilités et Statistique (PS).\n\n-Master : Statistique et Probabilités Appliquées (SPA).\n\n-Master : Mathématiques Financières (MF).\n\nEnseignements de post-graduation (Doctorat en sciences) :\n\n-Probabilités-Statistiques (PS).\n\n-Mathématique Statistique et Probabilités (MSP).\n\nEnseignements de post-graduation (Doctorat LMD) :\n\n-Probabilités, Statistiques et Applications (PSA).\n\n-Mathématiques Financières (MF).\n\n-Mathématiques Financières et Actuariat (MFA).\n\nRecherche scientifique :\n\nDans le cadre de la recherche scientifique, le département Probabilités et Statistique assure des formations spécialisées, un séminaire hebdomadaire, un séminaire mensuel du Laboratoire Modélisation Stochastique Traitement des Données (LMSTD ) ainsi que l’organisation de manifestations scientifiques de manière régulière.\n\nDépartement et mode professionnel\n\nLes probabilités et la statistique donnent un accès privilégié à des métiers dans tous les secteurs économiques en expansion. Le département entretient des contacts suivis avec le secteur économique et industriel à travers des centaines de projets de fin d’études des masters réalisés au seins de beaucoup d’entreprises. Nos étudiants ont ainsi l’occasion de mettre en pratique les outils théoriques acquis au cours de leur formation et ont souvent participé à la résolution effective de problèmes de pointe. Ainsi, nombreux sont ceux qui trouvent facilement place au sein de ces entreprises. Cette spécialité est potentiellement porteuse à la fois de développements théoriques intéressants et de multiples possibilités d’application, ce qui ouvre à nos diplômés de larges portes vers le monde professionnel",
+      "links": [
+        {
+          "text": "Annuaire des enseignants du département Probabilités-Statistiques",
+          "url": "https://fmath.usthb.dz/pages/Annuaire-des-enseignants-du-département-Probabilités-Statistiques."
+        }
+      ],
+      "source_url": "https://fmath.usthb.dz/pages/Probabilit%C3%A9s-et-statistiques",
+      "retrieved_at": "2027-01-02T11:38:15.103300+00:00"
+    },
+    {
+      "name": "Recherche opérationnelle",
+      "description": "Le département de Recherche Opérationnelle est considéré comme l’une des composantes les plus importantes de la faculté de mathématiques de part l’offre de formation et la recherche scientifique.\n\nLa Recherche Opérationnelle peut être définie comme l’ensemble des méthodes et techniques rationnelles d’analyse et de synthèse des phénomènes de management du système d’information utilisables pour élaborer de meilleures décisions.\n\nLa Recherche Opérationnelle (RO) propose des modèles conceptuels pour analyser des situations complexes et permet aux décideurs de faire les choix les plus efficaces.\n\nActivités pédagogiques et scientifiques\n\nLe département compte soixante-et-onze (71) enseignants chercheurs tous corps confondus. Il est constitué de quinze (15) professeurs, trente-deux (32) maîtres de conférences (08 MCA, 24 MCB), vingt-quatre (24) maîtres Assistants (21 MAA, 3 MAB-stagiaire). L’enseignement de la recherche opérationnelle dispensé au sein de la faculté de mathématiques est assuré par les enseignants du département. Ces derniers participent pour l’enseignement des mathématiques dans d’autres formations graduées au niveau d’autres facultés de l’USTHB et d’autres universités et/ou écoles. Dès sa création, le département de Recherche Opérationnelle a assuré des formations de graduations (bac+4) pour l’obtention du diplôme des études supérieures en Recherche Opérationnelle (DES/RO) et (Bac+5) pour l’obtention du diplôme de l’Ingéniorat d’Etat en Recherche Opérationnelle qui a eu un écho très favorable au sein des secteurs bancaires, socio-économiques, industriels. Vu l’importance de l’effectif du département en enseignants, des formations post-graduées sont dispensées chaque année et sont couronnées par le diplôme de doctorat. Le département de Recherche Opérationnelle est consolidé par des laboratoires de recherche:\n\n- Laboratoire de Recherche Opérationnelle et Mathématiques de la Décision (LaROMaD).\n\n- Laboratoire d’Aide Multicritère à la Décision et Recherche Opérationnelle (AMCD&RO).\n\n- Laboratoire d’Informatique Fondamentale, de Recherche Opérationnelle, de Combinatoire et d’Économétrie (IFORCE)\n\n- Laboratoire de Recherche Opérationnelle, de Combinatoire, d’Informatique Théorique et de méthodes Stochastiques (RECITS)\n\nDe plus le département s’investi dans des activités de recherche scientifique, dans des actions de formation spécialisée et l’organisation de manifestations scientifiques de manière régulière.\n\nFormation\n\nLICENCE : * Licence Recherche Opérationnelle\n\nMASTER : * Master Engineering en Recherche Opérationnelle (ERO). * Master Recherche Opérationnelle Modèles et Méthodes pour l’Ingénierie et la Recherche (RO-2MIR) * Master Recherche Opérationnelle, Management, Risque et Négociation (ROMARIN). * Master Modélisation Stochastique et Prévision en Recherche Opérationnelle (MSPRO).\n\nDépartement et monde professionnel:\n\nLes problèmes que la Recherche Opérationnelle peut aider à résoudre sont soit stratégiques (on peut citer le choix d’investir ou pas, le choix d’une implantation, le dimensionnement d’une flotte de véhicules ou d’un parc immobilier…) ou opérationnelles (notamment l’ordonnancement, la gestion de stock, les prévisions de ventes…). Ceci offre à nos futurs diplômés la possibilité et la priorité d’emploi dans la majorité des secteurs socio-économiques et industriels qui sont souvent en expansion. Le département entretient de bons contacts historiques et avec le monde économique et industriel par le biais de plusieurs centaines de projets de fin d’étude de master en Recherche Opérationnelle réalisés en entreprise. Nos étudiants ont ainsi l’opportunité de mettre en pratique les outils théoriques acquis au cours de leur formation et participent à la résolution effective de problèmes pratiques.",
+      "links": [
+        {
+          "text": "Licence Recherche Opérationnelle",
+          "url": "https://fmath.usthb.dz/storage/disk/Programme-LIC-RO.pdf"
+        },
+        {
+          "text": "Master Engineering en Recherche Opérationnelle (ERO).",
+          "url": "https://fmath.usthb.dz/storage/disk/Master-ERO.pdf"
+        },
+        {
+          "text": "Master Recherche Opérationnelle Modèles et Méthodes pour l’Ingénierie et la Recherche (RO-2MIR)",
+          "url": "https://fmath.usthb.dz/storage/disk/master-RO2MIR.pdf"
+        },
+        {
+          "text": "Master Recherche Opérationnelle, Management, Risque et Négociation (ROMARIN).",
+          "url": "https://fmath.usthb.dz/storage/disk/master-ROMARIN.pdf"
+        },
+        {
+          "text": "Master Modélisation Stochastique et Prévision en Recherche Opérationnelle (MSPRO).",
+          "url": "https://fmath.usthb.dz/storage/disk/masters-MSPRO.pdf"
+        },
+        {
+          "text": "Annuaire des enseignants du département de Recherche Opérationnelle.",
+          "url": "https://fmath.usthb.dz/pages/annuaire-des-enseignants-du-département-de-recherche-opérationnelle."
+        }
+      ],
+      "source_url": "https://fmath.usthb.dz/pages/Recherche-op%C3%A9rationnelle",
+      "retrieved_at": "2027-01-02T11:38:16.359940+00:00"
+    }
+  ],
+  "failed_pages": []
+}
