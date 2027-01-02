@@ -438,11 +438,9 @@ def build_and_solve_timetable(
     data: ProblemData,
     time_limit_sec: int = 60,
     keep_reference_bonus: float = 0.25,
+    solver: str = "cbc",
 ) -> list[dict[str, str]]:
-    """Build and solve the weekly timetable MILP using Gurobi."""
-    import gurobipy as gp
-    from gurobipy import GRB
-
+    """Build and solve the weekly timetable MILP."""
     group_by_id = {g.id: g for g in data.groups}
     room_by_id = {r.id: r for r in data.rooms}
     teacher_by_id = {t.id: t for t in data.teachers}
@@ -489,6 +487,62 @@ def build_and_solve_timetable(
 
         if added_for_session == 0:
             raise ValueError(f"No feasible (room, teacher, slot) for session '{s.id}'.")
+
+    if solver.lower() == "cbc":
+        return _solve_with_pulp(
+            data,
+            feasible_keys,
+            obj_cost,
+            time_limit_sec,
+            group_by_id,
+            room_by_id,
+            teacher_by_id,
+            slot_by_id,
+        )
+    if solver.lower() == "gurobi":
+        try:
+            return _solve_with_gurobi(
+                data,
+                feasible_keys,
+                obj_cost,
+                time_limit_sec,
+                group_by_id,
+                room_by_id,
+                teacher_by_id,
+                slot_by_id,
+            )
+        except Exception as exc:
+            if exc.__class__.__name__ not in {"GurobiError", "LicenseError"}:
+                raise
+            print(
+                "[warning] Gurobi license cannot solve this model; "
+                "retrying with the license-free PuLP/CBC solver."
+            )
+            return _solve_with_pulp(
+                data,
+                feasible_keys,
+                obj_cost,
+                time_limit_sec,
+                group_by_id,
+                room_by_id,
+                teacher_by_id,
+                slot_by_id,
+            )
+    raise ValueError(f"Unknown solver '{solver}'. Use 'cbc' or 'gurobi'.")
+
+
+def _solve_with_gurobi(
+    data: ProblemData,
+    feasible_keys: list[tuple[str, str, str, str]],
+    obj_cost: dict[tuple[str, str, str, str], float],
+    time_limit_sec: int,
+    group_by_id: dict[str, Group],
+    room_by_id: dict[str, Room],
+    teacher_by_id: dict[str, Teacher],
+    slot_by_id: dict[str, TimeSlot],
+) -> list[dict[str, str]]:
+    import gurobipy as gp
+    from gurobipy import GRB
 
     model = gp.Model("MOD_ETU_CAS_Timetable")
     model.setParam("TimeLimit", time_limit_sec)
@@ -591,6 +645,131 @@ def build_and_solve_timetable(
     return schedule
 
 
+def _solve_with_pulp(
+    data: ProblemData,
+    feasible_keys: list[tuple[str, str, str, str]],
+    obj_cost: dict[tuple[str, str, str, str], float],
+    time_limit_sec: int,
+    group_by_id: dict[str, Group],
+    room_by_id: dict[str, Room],
+    teacher_by_id: dict[str, Teacher],
+    slot_by_id: dict[str, TimeSlot],
+) -> list[dict[str, str]]:
+    import pulp
+
+    model = pulp.LpProblem("MOD_ETU_CAS_Timetable", pulp.LpMinimize)
+    x = pulp.LpVariable.dicts(
+        "x",
+        feasible_keys,
+        lowBound=0,
+        upBound=1,
+        cat=pulp.LpBinary,
+    )
+
+    model += pulp.lpSum(obj_cost[key] * x[key] for key in feasible_keys)
+
+    for session in data.sessions:
+        model += (
+            pulp.lpSum(
+                x[key]
+                for key in feasible_keys
+                if key[0] == session.id
+            ) == 1,
+            f"assign_once_{session.id}",
+        )
+
+    for room in data.rooms:
+        for slot in data.timeslots:
+            model += (
+                pulp.lpSum(
+                    x[key]
+                    for key in feasible_keys
+                    if key[1] == room.id and key[3] == slot.id
+                ) <= 1,
+                f"room_{room.id}_{slot.id}",
+            )
+
+    assigned_teacher_ids = {
+        teacher_id
+        for _, _, teacher_id, _ in feasible_keys
+        if teacher_id != "TBD"
+    }
+    for teacher_id in assigned_teacher_ids:
+        for slot in data.timeslots:
+            model += (
+                pulp.lpSum(
+                    x[key]
+                    for key in feasible_keys
+                    if key[2] == teacher_id and key[3] == slot.id
+                ) <= 1,
+                f"teacher_{teacher_id}_{slot.id}",
+            )
+
+    sessions_by_group: dict[str, set[str]] = defaultdict(set)
+    for session in data.sessions:
+        for group_id in session.groups:
+            sessions_by_group[group_id].add(session.id)
+
+    for group_id, group_sessions in sessions_by_group.items():
+        for slot in data.timeslots:
+            model += (
+                pulp.lpSum(
+                    x[key]
+                    for key in feasible_keys
+                    if key[3] == slot.id and key[0] in group_sessions
+                ) <= 1,
+                f"group_{group_id}_{slot.id}",
+            )
+
+    solver = pulp.PULP_CBC_CMD(
+        msg=False,
+        timeLimit=time_limit_sec,
+        threads=4,
+    )
+    status = model.solve(solver)
+    if pulp.LpStatus[status] not in {"Optimal", "Infeasible"}:
+        raise RuntimeError(
+            f"No feasible timetable found (PuLP/CBC status={pulp.LpStatus[status]})."
+        )
+    if pulp.LpStatus[status] == "Infeasible":
+        raise RuntimeError("No feasible timetable found (PuLP/CBC status=Infeasible).")
+
+    session_by_id = {session.id: session for session in data.sessions}
+    slot_order = {slot.id: index for index, slot in enumerate(data.timeslots)}
+    schedule: list[dict[str, str]] = []
+
+    for key in feasible_keys:
+        if pulp.value(x[key]) is not None and pulp.value(x[key]) > 0.5:
+            session_id, room_id, teacher_id, slot_id = key
+            session = session_by_id[session_id]
+            slot = slot_by_id[slot_id]
+            teacher_label = (
+                teacher_by_id[teacher_id].name
+                if teacher_id != "TBD" and teacher_id in teacher_by_id
+                else "UNASSIGNED"
+            )
+            schedule.append({
+                "slot_id": slot.id,
+                "day": slot.day,
+                "period": slot.period,
+                "session": session.id,
+                "specialty": session.specialty_year_id,
+                "module": session.module_id,
+                "module_name": session.module_name,
+                "type": session.session_type,
+                "groups": ", ".join(session.groups),
+                "teacher": teacher_label,
+                "room": room_by_id[room_id].name,
+            })
+
+    schedule.sort(key=lambda row: (slot_order[row["slot_id"]], row["room"]))
+    print(
+        f"Solver: PuLP/CBC ({pulp.LpStatus[status]}), "
+        f"{len(schedule)} sessions scheduled."
+    )
+    return schedule
+
+
 def print_schedule(schedule: Iterable[dict[str, str]], limit: int = 40) -> None:
     """Pretty-print the generated weekly timetable."""
     rows = list(schedule)
@@ -658,7 +837,13 @@ def main() -> None:
         "--time-limit",
         type=int,
         default=60,
-        help="Gurobi time limit in seconds (default: 60).",
+        help="Solver time limit in seconds (default: 60).",
+    )
+    parser.add_argument(
+        "--solver",
+        choices=("cbc", "gurobi"),
+        default="cbc",
+        help="Optimization solver (default: cbc).",
     )
     parser.add_argument(
         "--export-csv",
@@ -691,7 +876,11 @@ def main() -> None:
     if args.dry_run:
         return
 
-    schedule = build_and_solve_timetable(data, time_limit_sec=args.time_limit)
+    schedule = build_and_solve_timetable(
+        data,
+        time_limit_sec=args.time_limit,
+        solver=args.solver,
+    )
     print_schedule(schedule)
     if args.export_csv is not None:
         export_csv(schedule, args.export_csv)

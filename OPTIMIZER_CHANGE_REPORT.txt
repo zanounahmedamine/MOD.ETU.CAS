@@ -1,0 +1,179 @@
+MOD.ETU.CAS - OPTIMIZER CHANGE REPORT
+Date: 2027-01-02
+
+1. OBJECTIVE
+
+The timetable optimizer was updated to remove the restricted Gurobi license
+from the default execution path. The objective is to generate a feasible
+weekly timetable while minimizing the configured slot preference cost.
+
+
+2. CHANGES MADE
+
+2.1 License-Free Default Solver
+
+The optimizer now uses PuLP with the bundled CBC solver as the default solver.
+CBC can solve the timetable model without requiring a Gurobi license.
+
+Default command:
+    python src/mod_etu_cas/optimizer.py
+
+
+2.2 Optional Gurobi Solver
+
+Gurobi remains available for environments with a valid unrestricted license.
+
+Command:
+    python src/mod_etu_cas/optimizer.py --solver gurobi
+
+If the Gurobi license cannot solve the model, the code reports the limitation
+and automatically retries with CBC.
+
+
+2.3 Solver Selection
+
+A --solver command-line argument was added.
+
+Available values:
+    cbc
+    gurobi
+
+The default value is cbc.
+The --time-limit argument now applies to the selected solver.
+
+
+2.4 PuLP/CBC Implementation
+
+A separate CBC solving function was added. It reproduces the Gurobi model:
+
+- Every session is assigned exactly once.
+- A room hosts at most one session at a given time slot.
+- A teacher teaches at most one session at a given time slot.
+- A student group attends at most one session at a given time slot.
+- Saturday and late-afternoon slots receive soft penalties.
+- Reference room and time-slot assignments receive small preference bonuses.
+
+The objective remains minimizing:
+    soft slot penalties
+    minus reference assignment bonuses
+
+This means CBC minimizes the preference cost without changing the hard
+constraints.
+
+
+2.5 Dependency
+
+PuLP was added to requirements.txt:
+
+    pulp>=3.0,<4.0
+
+
+2.6 CSV Export
+
+Timetables can be exported to a UTF-8 CSV file using:
+
+    python src/mod_etu_cas/optimizer.py --export-csv timetable.csv
+
+The export includes:
+
+- Day
+- Period
+- Session
+- Specialty
+- Module
+- Session type
+- Participating groups
+- Teacher
+- Room
+
+
+3. VERIFIED RESULTS
+
+The Python sources compile successfully.
+
+The database inspection mode works.
+
+The dry-run mode works and reports:
+
+- 241 sessions
+- 20 rooms
+- 276 teachers
+- 18 groups
+- 36 weekly slots
+
+The CBC solver successfully returned an optimal result for a specialty with
+16 sessions.
+
+The CBC solver successfully scheduled all 241 sessions in the full-faculty
+test.
+
+The full-faculty run was also verified under Python 3.13 using PuLP 3.3.2.
+
+CSV export was tested successfully for a 16-session specialty timetable.
+
+
+4. CURRENT DATA LIMITATIONS
+
+The provisional database is not yet fully normalized:
+
+- SESSIONS_MASTER is empty.
+- REF_OLD_SESSIONS is used as the fallback source.
+- Room compatibility data is empty.
+- ROOM_MASTER room type values are incomplete.
+- Room capacity checking is relaxed where values are missing.
+- 77 full-faculty sessions have no teacher_id.
+- Those sessions are marked UNASSIGNED.
+- The 77 unassigned sessions do not block teacher conflicts because no teacher
+  is assigned to them.
+
+These limitations come from incomplete source data, not from the solver.
+
+
+5. OPTIMIZER LIMITATIONS
+
+- The availability tables are empty in the provisional database.
+- Room and teacher availability constraints therefore have limited effect.
+- The model uses a provisional round-robin assignment for TD/TP groups.
+- The objective priorities are based on slot and reference preferences only.
+- The CBC run should be repeated after data validation and normalization.
+- The result is a technical optimum for the currently loaded data, not an
+  administrative approval.
+
+
+6. FILES CHANGED
+
+- src/mod_etu_cas/optimizer.py
+- requirements.txt
+- OPTIMIZER_CHANGE_REPORT.txt
+
+
+7. EXAMPLES
+
+Optimize the full faculty:
+    python src/mod_etu_cas/optimizer.py
+
+Optimize one specialty:
+    python src/mod_etu_cas/optimizer.py --specialty 2MIR-M1
+
+Exclude Saturday:
+    python src/mod_etu_cas/optimizer.py --no-saturday
+
+Set a 120-second solver limit:
+    python src/mod_etu_cas/optimizer.py --time-limit 120
+
+Optimize and export:
+    python src/mod_etu_cas/optimizer.py --time-limit 120 --export-csv timetable.csv
+
+
+8. REMAINING WORK
+
+- Populate and validate SESSIONS_MASTER.
+- Populate SESSION_GROUPS.
+- Populate TEACHER_MODULE_ELIGIBILITY.
+- Populate teacher availability.
+- Populate room availability.
+- Populate strict room-type compatibility.
+- Complete room capacities and room types.
+- Replace provisional TD/TP group assignment with administrative SESSION_GROUPS.
+- Assign or validate the 77 currently unassigned sessions.
+- Confirm administrative optimization priorities before changing the objective.

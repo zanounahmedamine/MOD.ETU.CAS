@@ -1,0 +1,242 @@
+﻿day,period,session,specialty,module,module_name,type,groups,teacher,room
+Dimanche,08:00-09:30,SE106,ERO-M2,MOD043,Files d'attente,Cours,ERO-M2-A-G1,YAGOUNI Mohammed,C1.07
+Dimanche,08:00-09:30,SE181,ROMARIN-M2,MOD077,Programmation Stochastique,Cours,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Dimanche,08:00-09:30,SE044,ACC-M1,MOD020,Anneaux et Modules 1,TD,ACC-M1-A-G1,BOUCHENNA Rachid,C2.03
+Dimanche,08:00-09:30,SE093,ERO-M1,MOD036,Optimisation Dynamique et Décision dans,Cours,ERO-M1-A-G1,KAHOUL Nawel,C2.04
+Dimanche,08:00-09:30,SE141,MSPRO-M1,MOD059,Théories des jeux et de la décision,TD,MSPRO-M1-A-G1,BELBACHIR Hacene,C2.07
+Dimanche,08:00-09:30,SE001,2MIR-M1,MOD001,Etude de Complexité,TD,2MIR-M1-A-G1,OUAFI Rachid,C3.07
+Dimanche,08:00-09:30,SE047,ACC-M2,MOD021,Combinatoires II,Cours,ACC-M2-A-G1,GARICI Tarek,CAM1
+Dimanche,08:00-09:30,SE017,2MIR-M2,MOD008,Aide multicritére a la décision,Cours,"2MIR-M2-A-G1, 2MIR-M2-A-G2",UNASSIGNED,CAM2
+Dimanche,08:00-09:30,SE229,SPA-M2,MOD100,Enquétes et Sondages,Cours,SPA-M2-A-G1,ABDOUN Sylia,CAM3
+Dimanche,08:00-09:30,SE081,EDP-M1,MOD032,Analyse fonctionnelle,Cours,EDP-M1-A-G1,AISSA Naima,E0.06
+Dimanche,08:00-09:30,SE213,SPA-M1,MOD092,Statistique Inférentielle Avancée,TD,SPA-M1-A-G1,RIH Soumia,E1.01
+Dimanche,08:00-09:30,SE164,ROMARIN-M1,MOD070,Graphes et Algorithmes,Cours,ROMARIN-M1-A-G1,MESLEM Kahina,E1.05
+Dimanche,08:00-09:30,SE012,2MIR-M1,MOD005,Technique de Résolution Prog Linéaire,TP,2MIR-M1-A-G2,NOURI Sarah,E2.02
+Dimanche,08:00-09:30,SE065,EDP-M2,MOD027,Semi-groupe et application,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Dimanche,09:40-11:10,SE107,ERO-M2,MOD044,Gestion de Stocks,TD,ERO-M2-A-G1,YAGOUNI Mohammed,C1.07
+Dimanche,09:40-11:10,SE182,ROMARIN-M2,MOD077,Programmation Stochastique,TD,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Dimanche,09:40-11:10,SE094,ERO-M1,MOD036,Optimisation Dynamique et Décision dans,TD,ERO-M1-A-G1,KAHOUL Nawel,C2.04
+Dimanche,09:40-11:10,SE002,2MIR-M1,MOD001,Etude de Complexité,TD,2MIR-M1-A-G2,OUAFI Rachid,C3.07
+Dimanche,09:40-11:10,SE048,ACC-M2,MOD021,Combinatoires II,Cours,ACC-M2-A-G1,GARICI Tarek,CAM1
+Dimanche,09:40-11:10,SE018,2MIR-M2,MOD008,Aide multicritére a la décision,TD,2MIR-M2-A-G1,UNASSIGNED,CAM2
+Dimanche,09:40-11:10,SE230,SPA-M2,MOD100,Enquétes et Sondages,TD,SPA-M2-A-G1,ABDOUN Sylia,CAM3
+Dimanche,09:40-11:10,SE082,EDP-M1,MOD032,Analyse fonctionnelle,TD,EDP-M1-A-G1,AISSA Naima,E0.06
+Dimanche,09:40-11:10,SE214,SPA-M1,MOD092,Statistique Inférentielle Avancée,TD,SPA-M1-A-G1,RIH Soumia,E1.01
+Dimanche,09:40-11:10,SE165,ROMARIN-M1,MOD070,Graphes et Algorithmes,TD,ROMARIN-M1-A-G1,MESLEM Kahina,E1.05
+Dimanche,09:40-11:10,SE197,SD-M1,MOD085,Modéles Linéaires,TD,SD-M1-A-G1,BENZAMOUCHE Sabrina,E1.06
+Dimanche,09:40-11:10,SE025,2MIR-M2,MOD012,Gestion de Projets et de production,TP,2MIR-M2-A-G2,OUIDDIR Djedjiga,E2.02
+Dimanche,09:40-11:10,SE066,EDP-M2,MOD028,Éléments Finis,TD,EDP-M2-A-G1,UNASSIGNED,E2.10
+Dimanche,11:20-12:50,SE115,ERO-M2,MOD043,Files d'attente,TD,ERO-M2-A-G1,ALIAT BILLEL,C1.07
+Dimanche,11:20-12:50,SE183,ROMARIN-M2,MOD078,TIC 2,Cours,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Dimanche,11:20-12:50,SE103,ERO-M1,MOD041,Décomposition des Grands Systéme,TD,ERO-M1-A-G1,CHAIBLAINE Yacine,C2.04
+Dimanche,11:20-12:50,SE003,2MIR-M1,MOD002,Gestion de Stocks,Cours,"2MIR-M1-A-G1, 2MIR-M1-A-G2",LAMINI ELSedik,C2.07
+Dimanche,11:20-12:50,SE151,MSPRO-M2,MOD064,MOD.EQU.DIF.STOCH,Cours,MSPRO-M2-A-G1,KADEM Souad,CAM1
+Dimanche,11:20-12:50,SE137,MSPRO-M1,MOD059,Théories des jeux et de la décision,TD,MSPRO-M1-A-G1,MIHOUBI Miloud,CAM2
+Dimanche,11:20-12:50,SE231,SPA-M2,MOD101,DATA MININ,TP,SPA-M2-A-G1,EL MAHDAOUI Assia,CAM3
+Dimanche,11:20-12:50,SE083,EDP-M1,MOD033,EDO et application,Cours,EDP-M1-A-G1,BAYMOUT Louiza,E0.06
+Dimanche,11:20-12:50,SE215,SPA-M1,MOD093,Processus Stochastique Avancés,TD,SPA-M1-A-G1,ABDOUN Sylia,E1.01
+Dimanche,11:20-12:50,SE166,ROMARIN-M1,MOD070,Graphes et Algorithmes,Cours,ROMARIN-M1-A-G1,MESLEM Kahina,E1.05
+Dimanche,11:20-12:50,SE198,SD-M1,MOD086,Analyse multicritére,Cours,SD-M1-A-G1,MENNI Assia,E1.06
+Dimanche,11:20-12:50,SE080,EDP-M2,MOD031,Approfondissement d'un thème,TD,EDP-M2-A-G1,UNASSIGNED,E2.10
+Dimanche,13:00-14:30,SE108,ERO-M2,MOD045,Analyse et fouille de données,Cours,ERO-M2-A-G1,TATACHAK Abdelkader,C1.07
+Dimanche,13:00-14:30,SE184,ROMARIN-M2,MOD079,Gestion de Projets,Cours,ROMARIN-M2-A-G1,MAACHOU Nacéra,C1.11
+Dimanche,13:00-14:30,SE095,ERO-M1,MOD037,Etude de Complexité,Cours,ERO-M1-A-G1,YAGOUNI Mohammed,C2.04
+Dimanche,13:00-14:30,SE004,2MIR-M1,MOD002,Gestion de Stocks,TD,2MIR-M1-A-G1,LAMINI ELSedik,C2.07
+Dimanche,13:00-14:30,SE049,ACC-M2,MOD022,Cryptography,Cours,ACC-M2-A-G1,UNASSIGNED,CAM1
+Dimanche,13:00-14:30,SE019,2MIR-M2,MOD009,Coloration de graphes et Applications,Cours,"2MIR-M2-A-G1, 2MIR-M2-A-G2",ISSAADI Hayat,CAM2
+Dimanche,13:00-14:30,SE152,MSPRO-M2,MOD064,MOD.EQU.DIF.STOCH,TD,MSPRO-M2-A-G1,KADEM Souad,CAM3
+Dimanche,13:00-14:30,SE084,EDP-M1,MOD034,Distribution1,Cours,EDP-M1-A-G1,MAHOUI Sihem,E0.06
+Dimanche,13:00-14:30,SE148,MSPRO-M1,MOD060,Théories de la mesure et des probabilité,Cours,MSPRO-M1-A-G1,BELBACHIR Hacene,E1.01
+Dimanche,13:00-14:30,SE167,ROMARIN-M1,MOD071,Gestion de Stocks,Cours,ROMARIN-M1-A-G1,OUAFI Rachid,E1.05
+Dimanche,13:00-14:30,SE199,SD-M1,MOD086,Analyse multicritére,TD,SD-M1-A-G1,MENNI Assia,E1.06
+Dimanche,13:00-14:30,SE216,SPA-M1,MOD094,Programmat,TP,SPA-M1-A-G1,RIH Soumia,E2.02
+Dimanche,13:00-14:30,SE067,EDP-M2,MOD028,Éléments Finis,TD,EDP-M2-A-G1,UNASSIGNED,E2.10
+Lundi,08:00-09:30,SE110,ERO-M2,MOD046,Simulation,Cours,ERO-M2-A-G1,HAMDI Fayçal,C1.07
+Lundi,08:00-09:30,SE186,ROMARIN-M2,MOD080,Optimisation discréte numérique,Cours,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Lundi,08:00-09:30,SE033,ACC-M1,MOD015,Calcul Formel et Algo,Cours,ACC-M1-A-G1,OULD MOHAMED Rezki,C2.03
+Lundi,08:00-09:30,SE097,ERO-M1,MOD038,Graphes et Problémes de Couvertures,Cours,ERO-M1-A-G1,BOUCHEMAKH Isma,C2.04
+Lundi,08:00-09:30,SE138,MSPRO-M1,MOD060,Théories de la mesure et des probabilité,TD,MSPRO-M1-A-G1,ALIAT BILLEL,C2.07
+Lundi,08:00-09:30,SE005,2MIR-M1,MOD003,Modéle de Localisation et d'agencement,Cours,"2MIR-M1-A-G1, 2MIR-M1-A-G2",MECHEBBEK Meriem,C3.07
+Lundi,08:00-09:30,SE051,ACC-M2,MOD023,Courbes Elliptiques,Cours,ACC-M2-A-G1,UNASSIGNED,CAM1
+Lundi,08:00-09:30,SE021,2MIR-M2,MOD010,Transport et distribution,Cours,"2MIR-M2-A-G1, 2MIR-M2-A-G2",BOUDHAR Mourad,CAM2
+Lundi,08:00-09:30,SE153,MSPRO-M2,MOD065,Modéles Econométriques,Cours,MSPRO-M2-A-G1,SADOUN Mohamed Djemaa,CAM3
+Lundi,08:00-09:30,SE086,EDP-M1,MOD033,EDO et application,TD,EDP-M1-A-G1,UNASSIGNED,E0.06
+Lundi,08:00-09:30,SE217,SPA-M1,MOD092,Statistique Inférentielle Avancée,Cours,SPA-M1-A-G1,OUICHER Fahima,E1.01
+Lundi,08:00-09:30,SE169,ROMARIN-M1,MOD072,Aide multicritére a la décision et Appli,Cours,ROMARIN-M1-A-G1,UNASSIGNED,E1.05
+Lundi,08:00-09:30,SE232,SPA-M2,MOD102,Inférence Bayésienne,Cours,SPA-M2-A-G1,IMEÇAOUDENE Kahina,E2.02
+Lundi,08:00-09:30,SE123,MF-M2,MOD052,Mod .Diffusion en Finance,Cours,MF-M2-A-G1,UNASSIGNED,E2.04
+Lundi,08:00-09:30,SE068,EDP-M2,MOD029,Tendances dans les applications des EDP,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Lundi,09:40-11:10,SE111,ERO-M2,MOD047,Introduction au codage algébrique,Cours,ERO-M2-A-G1,AFFIF CHAOUCHE Fatima,C1.07
+Lundi,09:40-11:10,SE187,ROMARIN-M2,MOD080,Optimisation discréte numérique,TD,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Lundi,09:40-11:10,SE218,SPA-M1,MOD092,Statistique Inférentielle Avancée,TD,SPA-M1-A-G1,OUICHER Fahima,C2.03
+Lundi,09:40-11:10,SE098,ERO-M1,MOD038,Graphes et Problémes de Couvertures,TD,ERO-M1-A-G1,BOUCHEMAKH Isma,C2.04
+Lundi,09:40-11:10,SE139,MSPRO-M1,MOD060,Théories de la mesure et des probabilité,TD,MSPRO-M1-A-G1,ALIAT BILLEL,C2.07
+Lundi,09:40-11:10,SE006,2MIR-M1,MOD003,Modéle de Localisation et d'agencement,TD,2MIR-M1-A-G1,MECHEBBEK Meriem,C3.07
+Lundi,09:40-11:10,SE052,ACC-M2,MOD023,Courbes Elliptiques,TD,ACC-M2-A-G1,UNASSIGNED,CAM1
+Lundi,09:40-11:10,SE022,2MIR-M2,MOD010,Transport et distribution,TD,2MIR-M2-A-G1,BOUDHAR Mourad,CAM2
+Lundi,09:40-11:10,SE154,MSPRO-M2,MOD065,Modéles Econométriques,TD,MSPRO-M2-A-G1,SADOUN Mohamed Djemaa,CAM3
+Lundi,09:40-11:10,SE087,EDP-M1,MOD032,Analyse fonctionnelle,Cours,EDP-M1-A-G1,AISSA Naima,E0.06
+Lundi,09:40-11:10,SE200,SD-M1,MOD087,Séries chronologique,Cours,SD-M1-A-G1,UNASSIGNED,E0.08
+Lundi,09:40-11:10,SE124,MF-M2,MOD053,Estimation non Paramétrique,Cours,MF-M2-A-G1,BEY Siham,E1.01
+Lundi,09:40-11:10,SE170,ROMARIN-M1,MOD072,Aide multicritére a la décision et Appli,TD,ROMARIN-M1-A-G1,UNASSIGNED,E1.05
+Lundi,09:40-11:10,SE233,SPA-M2,MOD102,Inférence Bayésienne,TD,SPA-M2-A-G1,IMEÇAOUDENE Kahina,E2.04
+Lundi,09:40-11:10,SE069,EDP-M2,MOD029,Tendances dans les applications des EDP,TP,EDP-M2-A-G1,UNASSIGNED,E2.10
+Lundi,11:20-12:50,SE112,ERO-M2,MOD047,Introduction au codage algébrique,TD,ERO-M2-A-G1,AFFIF CHAOUCHE Fatima,C1.07
+Lundi,11:20-12:50,SE185,ROMARIN-M2,MOD079,Gestion de Projets,TD,ROMARIN-M2-A-G1,MAACHOU Nacéra,C1.11
+Lundi,11:20-12:50,SE034,ACC-M1,MOD016,Extensions de corps,Cours,ACC-M1-A-G1,GARICI Tarek,C2.03
+Lundi,11:20-12:50,SE219,SPA-M1,MOD095,Simulation Stochastique,Cours,SPA-M1-A-G1,TERFAS Imane,CAM1
+Lundi,11:20-12:50,SE125,MF-M2,MOD054,Statistique des Valeurs Extrémes,Cours,MF-M2-A-G1,BEY Siham,CAM2
+Lundi,11:20-12:50,SE155,MSPRO-M2,MOD066,Analyse des séries chronologiques II,Cours,MSPRO-M2-A-G1,HAMDI Fayçal,CAM3
+Lundi,11:20-12:50,SE088,EDP-M1,MOD032,Analyse fonctionnelle,TD,EDP-M1-A-G1,AISSA Naima,E0.06
+Lundi,11:20-12:50,SE171,ROMARIN-M1,MOD072,Aide multicritére a la décision et Appli,Cours,ROMARIN-M1-A-G1,UNASSIGNED,E1.05
+Lundi,11:20-12:50,SE023,2MIR-M2,MOD011,Combinatoire Enumérative et Algébrique I,TP,2MIR-M2-A-G1,UNASSIGNED,E2.02
+Lundi,11:20-12:50,SE234,SPA-M2,MOD103,Séries chronologiques 2,Cours,SPA-M2-A-G1,UNASSIGNED,E2.04
+Lundi,11:20-12:50,SE201,SD-M1,MOD088,Data Warehouse et OLAP,TP,SD-M1-A-G1,UNASSIGNED,E2.05
+Lundi,11:20-12:50,SE070,EDP-M2,MOD029,Tendances dans les applications des EDP,TP,EDP-M2-A-G1,UNASSIGNED,E2.10
+Lundi,13:00-14:30,SE113,ERO-M2,MOD043,Files d'attente,Cours,ERO-M2-A-G1,ALIAT BILLEL,C1.07
+Lundi,13:00-14:30,SE188,ROMARIN-M2,MOD081,Théorie de la décision,Cours,ROMARIN-M2-A-G1,BENKANOUN Yazid,C1.11
+Lundi,13:00-14:30,SE035,ACC-M1,MOD017,Théorie des groupes,TD,ACC-M1-A-G1,UNASSIGNED,C2.03
+Lundi,13:00-14:30,SE140,MSPRO-M1,MOD059,Théories des jeux et de la décision,Cours,MSPRO-M1-A-G1,BELBACHIR Hacene,C2.07
+Lundi,13:00-14:30,SE007,2MIR-M1,MOD004,Théorie des jeux et de la Décision,Cours,"2MIR-M1-A-G1, 2MIR-M1-A-G2",KRIM-DEBIANE Fariza,C3.07
+Lundi,13:00-14:30,SE220,SPA-M1,MOD095,Simulation Stochastique,TD,SPA-M1-A-G1,TERFAS Imane,C3.11
+Lundi,13:00-14:30,SE053,ACC-M2,MOD024,Fields Arithmetic,Cours,ACC-M2-A-G1,UNASSIGNED,CAM1
+Lundi,13:00-14:30,SE126,MF-M2,MOD055,Finance 2,Cours,MF-M2-A-G1,FOUKROUN Nadjiba,CAM2
+Lundi,13:00-14:30,SE156,MSPRO-M2,MOD066,Analyse des séries chronologiques II,TD,MSPRO-M2-A-G1,HAMDI Fayçal,CAM3
+Lundi,13:00-14:30,SE202,SD-M1,MOD087,Séries chronologique,TD,SD-M1-A-G1,UNASSIGNED,E0.08
+Lundi,13:00-14:30,SE235,SPA-M2,MOD104,Estimation non Pramétrique,Cours,SPA-M2-A-G1,ADJOUDJ Latifa,E1.01
+Lundi,13:00-14:30,SE024,2MIR-M2,MOD012,Gestion de Projets et de production,TP,2MIR-M2-A-G1,OUIDDIR Djedjiga,E2.02
+Lundi,13:00-14:30,SE071,EDP-M2,MOD030,Physique mathématique,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mardi,08:00-09:30,SE109,ERO-M2,MOD045,Analyse et fouille de données,TD,ERO-M2-A-G1,TATACHAK Abdelkader,C1.07
+Mardi,08:00-09:30,SE128,MF-M2,MOD052,Mod .Diffusion en Finance,Cours,MF-M2-A-G1,UNASSIGNED,C1.11
+Mardi,08:00-09:30,SE037,ACC-M1,MOD018,Analy. Complexe,Cours,ACC-M1-A-G1,ATMANI Sofiane Abdelhamid,C2.03
+Mardi,08:00-09:30,SE099,ERO-M1,MOD039,Aide Multicritères a la Décision,Cours,ERO-M1-A-G1,UNASSIGNED,C2.04
+Mardi,08:00-09:30,SE055,ACC-M2,MOD025,Complexite Algo.,Cours,ACC-M2-A-G1,KAHOUL Nawel,CAM1
+Mardi,08:00-09:30,SE026,2MIR-M2,MOD013,Cryotographie et sécurité de l'informati,Cours,"2MIR-M2-A-G1, 2MIR-M2-A-G2",BOUROUBI Sadek,CAM2
+Mardi,08:00-09:30,SE157,MSPRO-M2,MOD067,Fiabilité et modéles d'Attente,Cours,MSPRO-M2-A-G1,ALIAT BILLEL,CAM3
+Mardi,08:00-09:30,SE089,EDP-M1,MOD035,Calcul scientifique,Cours,EDP-M1-A-G1,UNASSIGNED,E0.06
+Mardi,08:00-09:30,SE203,SD-M1,MOD088,Data Warehouse et OLAP,Cours,SD-M1-A-G1,UNASSIGNED,E0.08
+Mardi,08:00-09:30,SE142,MSPRO-M1,MOD061,Analyse numérique et optimisation,Cours,MSPRO-M1-A-G1,KHALFI Abderaouf,E1.01
+Mardi,08:00-09:30,SE168,ROMARIN-M1,MOD071,Gestion de Stocks,TD,ROMARIN-M1-A-G1,OUAFI Rachid,E1.05
+Mardi,08:00-09:30,SE221,SPA-M1,MOD096,Economie,Cours,SPA-M1-A-G1,UNASSIGNED,E1.06
+Mardi,08:00-09:30,SE236,SPA-M2,MOD103,Séries chronologiques 2,TD,SPA-M2-A-G1,BOUNI Nora,E2.04
+Mardi,08:00-09:30,SE073,EDP-M2,MOD031,Approfondissement d'un thème,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mardi,09:40-11:10,SE129,MF-M2,MOD052,Mod .Diffusion en Finance,TD,MF-M2-A-G1,UNASSIGNED,C1.11
+Mardi,09:40-11:10,SE038,ACC-M1,MOD018,Analy. Complexe,TD,ACC-M1-A-G1,ATMANI Sofiane Abdelhamid,C2.03
+Mardi,09:40-11:10,SE100,ERO-M1,MOD039,Aide Multicritères a la Décision,TD,ERO-M1-A-G1,UNASSIGNED,C2.04
+Mardi,09:40-11:10,SE056,ACC-M2,MOD025,Complexite Algo.,Cours,ACC-M2-A-G1,KAHOUL Nawel,CAM1
+Mardi,09:40-11:10,SE027,2MIR-M2,MOD013,Cryotographie et sécurité de l'informati,TD,2MIR-M2-A-G1,BOUROUBI Sadek,CAM2
+Mardi,09:40-11:10,SE158,MSPRO-M2,MOD067,Fiabilité et modéles d'Attente,TD,MSPRO-M2-A-G1,ALIAT BILLEL,CAM3
+Mardi,09:40-11:10,SE090,EDP-M1,MOD035,Calcul scientifique,TD,EDP-M1-A-G1,UNASSIGNED,E0.06
+Mardi,09:40-11:10,SE204,SD-M1,MOD087,Séries chronologique,TD,SD-M1-A-G1,UNASSIGNED,E0.08
+Mardi,09:40-11:10,SE143,MSPRO-M1,MOD061,Analyse numérique et optimisation,TD,MSPRO-M1-A-G1,KHALFI Abderaouf,E1.01
+Mardi,09:40-11:10,SE172,ROMARIN-M1,MOD070,Graphes et Algorithmes,TD,ROMARIN-M1-A-G1,UNASSIGNED,E1.05
+Mardi,09:40-11:10,SE222,SPA-M1,MOD093,Processus Stochastique Avancés,Cours,SPA-M1-A-G1,TALEB Samira,E1.06
+Mardi,09:40-11:10,SE237,SPA-M2,MOD105,Biostatistique,Cours,SPA-M2-A-G1,BOUDALI Khalida,E2.04
+Mardi,09:40-11:10,SE074,EDP-M2,MOD031,Approfondissement d'un thème,TP,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mardi,11:20-12:50,SE130,MF-M2,MOD056,Inférence Bayesienne,Cours,MF-M2-A-G1,IMEÇAOUDENE Kahina,C1.11
+Mardi,11:20-12:50,SE036,ACC-M1,MOD017,Théorie des groupes,TD,ACC-M1-A-G1,UNASSIGNED,C2.03
+Mardi,11:20-12:50,SE101,ERO-M1,MOD040,Anglais Technique,Cours,ERO-M1-A-G1,UNASSIGNED,C2.04
+Mardi,11:20-12:50,SE136,MSPRO-M1,MOD059,Théories des jeux et de la décision,Cours,MSPRO-M1-A-G1,MIHOUBI Miloud,CAM2
+Mardi,11:20-12:50,SE159,MSPRO-M2,MOD067,Fiabilité et modéles d'Attente,TD,MSPRO-M2-A-G1,ALIAT BILLEL,CAM3
+Mardi,11:20-12:50,SE091,EDP-M1,MOD034,Distribution1,Cours,EDP-M1-A-G1,MAHOUI Sihem,E0.06
+Mardi,11:20-12:50,SE173,ROMARIN-M1,MOD073,TIC 1,Cours,ROMARIN-M1-A-G1,UNASSIGNED,E1.05
+Mardi,11:20-12:50,SE223,SPA-M1,MOD093,Processus Stochastique Avancés,Cours,SPA-M1-A-G1,TALEB Samira,E1.06
+Mardi,11:20-12:50,SE238,SPA-M2,MOD105,Biostatistique,TD,SPA-M2-A-G1,BOUDALI Khalida,E2.04
+Mardi,11:20-12:50,SE075,EDP-M2,MOD029,Tendances dans les applications des EDP,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mardi,13:00-14:30,SE131,MF-M2,MOD056,Inférence Bayesienne,TD,MF-M2-A-G1,IMEÇAOUDENE Kahina,C1.11
+Mardi,13:00-14:30,SE039,ACC-M1,MOD019,Lang. C,Cours,ACC-M1-A-G1,ELAROUSSI Mohammed,C2.03
+Mardi,13:00-14:30,SE102,ERO-M1,MOD041,Décomposition des Grands Systéme,Cours,ERO-M1-A-G1,CHAIBLAINE Yacine,C2.04
+Mardi,13:00-14:30,SE057,ACC-M2,MOD024,Fields Arithmetic,Cours,ACC-M2-A-G1,BENSEBA Boualem,CAM1
+Mardi,13:00-14:30,SE028,2MIR-M2,MOD011,Combinatoire Enumérative et Algébrique I,Cours,"2MIR-M2-A-G1, 2MIR-M2-A-G2",BELBACHIR Hacene,CAM2
+Mardi,13:00-14:30,SE160,MSPRO-M2,MOD068,Anglais,Cours,MSPRO-M2-A-G1,UNASSIGNED,CAM3
+Mardi,13:00-14:30,SE092,EDP-M1,MOD034,Distribution1,TD,EDP-M1-A-G1,MAHOUI Sihem,E0.06
+Mardi,13:00-14:30,SE205,SD-M1,MOD089,Simulation,Cours,SD-M1-A-G1,RIH Soumia,E0.08
+Mardi,13:00-14:30,SE144,MSPRO-M1,MOD062,Analyse des données,Cours,MSPRO-M1-A-G1,BOUSSAHA Nadia,E1.01
+Mardi,13:00-14:30,SE224,SPA-M1,MOD097,Anglais,Cours,SPA-M1-A-G1,UNASSIGNED,E1.06
+Mardi,13:00-14:30,SE076,EDP-M2,MOD029,Tendances dans les applications des EDP,TP,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mercredi,08:00-09:30,SE116,ERO-M2,MOD048,Thechnique Géométriques en Optimisation,Cours,ERO-M2-A-G1,KAHOUL Nawel,C1.07
+Mercredi,08:00-09:30,SE190,ROMARIN-M2,MOD082,Méthodes de prévision,Cours,ROMARIN-M2-A-G1,CHAABANE Djamal,C1.11
+Mercredi,08:00-09:30,SE104,ERO-M1,MOD042,Modélisation des Systémes complexes,Cours,ERO-M1-A-G1,UNASSIGNED,C2.04
+Mercredi,08:00-09:30,SE009,2MIR-M1,MOD005,Technique de Résolution Prog Linéaire,Cours,"2MIR-M1-A-G1, 2MIR-M1-A-G2",AFFIF CHAOUCHE Fatima,C2.07
+Mercredi,08:00-09:30,SE059,ACC-M2,MOD026,Codes Correcteurs,Cours,ACC-M2-A-G1,UNASSIGNED,CAM1
+Mercredi,08:00-09:30,SE132,MF-M2,MOD057,Eléments de cryptographie,Cours,MF-M2-A-G1,BENNENNI Nabil,CAM2
+Mercredi,08:00-09:30,SE239,SPA-M2,MOD106,Plans d'expériences,Cours,SPA-M2-A-G1,BENZAMOUCHE Sabrina,CAM3
+Mercredi,08:00-09:30,SE041,ACC-M1,MOD015,Calcul Formel et Algo,TD,ACC-M1-A-G1,OULD MOHAMED Rezki,E0.06
+Mercredi,08:00-09:30,SE207,SD-M1,MOD090,Introduction à la securite informatique,Cours,SD-M1-A-G1,UNASSIGNED,E0.08
+Mercredi,08:00-09:30,SE225,SPA-M1,MOD098,Mesure et Intégration,Cours,SPA-M1-A-G1,ZEGHIDI Leila-Mabrouka,E1.01
+Mercredi,08:00-09:30,SE174,ROMARIN-M1,MOD074,Optimisation Combinatoire,Cours,ROMARIN-M1-A-G1,UNASSIGNED,E1.05
+Mercredi,08:00-09:30,SE145,MSPRO-M1,MOD062,Analyse des données,Cours,MSPRO-M1-A-G1,BOUSSAHA Nadia,E2.07
+Mercredi,08:00-09:30,SE077,EDP-M2,MOD029,Tendances dans les applications des EDP,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mercredi,09:40-11:10,SE117,ERO-M2,MOD048,Thechnique Géométriques en Optimisation,TD,ERO-M2-A-G1,KAHOUL Nawel,C1.07
+Mercredi,09:40-11:10,SE191,ROMARIN-M2,MOD082,Méthodes de prévision,TD,ROMARIN-M2-A-G1,CHAABANE Djamal,C1.11
+Mercredi,09:40-11:10,SE226,SPA-M1,MOD098,Mesure et Intégration,TD,SPA-M1-A-G1,ZEGHIDI Leila-Mabrouka,C2.04
+Mercredi,09:40-11:10,SE010,2MIR-M1,MOD005,Technique de Résolution Prog Linéaire,TD,2MIR-M1-A-G1,UNASSIGNED,C2.07
+Mercredi,09:40-11:10,SE060,ACC-M2,MOD026,Codes Correcteurs,TD,ACC-M2-A-G1,UNASSIGNED,CAM1
+Mercredi,09:40-11:10,SE133,MF-M2,MOD053,Estimation non Paramétrique,TD,MF-M2-A-G1,ZABOOT Nassima,CAM2
+Mercredi,09:40-11:10,SE240,SPA-M2,MOD104,Estimation non Pramétrique,TD,SPA-M2-A-G1,ADJOUDJ Latifa,CAM3
+Mercredi,09:40-11:10,SE042,ACC-M1,MOD016,Extensions de corps,TD,ACC-M1-A-G1,GARICI Tarek,E0.06
+Mercredi,09:40-11:10,SE208,SD-M1,MOD090,Introduction à la securite informatique,TP,SD-M1-A-G1,UNASSIGNED,E0.08
+Mercredi,09:40-11:10,SE146,MSPRO-M1,MOD062,Analyse des données,TD,MSPRO-M1-A-G1,BOUSSAHA Nadia,E1.01
+Mercredi,09:40-11:10,SE175,ROMARIN-M1,MOD074,Optimisation Combinatoire,TD,ROMARIN-M1-A-G1,UNASSIGNED,E1.05
+Mercredi,09:40-11:10,SE105,ERO-M1,MOD042,Modélisation des Systémes complexes,TP,ERO-M1-A-G1,BOUMESBAH Asma,E2.05
+Mercredi,09:40-11:10,SE061,EDP-M2,MOD027,Semi-groupe et application,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mercredi,11:20-12:50,SE118,ERO-M2,MOD049,Technologie de l'information et de Commu,Cours,ERO-M2-A-G1,UNASSIGNED,C1.07
+Mercredi,11:20-12:50,SE189,ROMARIN-M2,MOD081,Théorie de la décision,TD,ROMARIN-M2-A-G1,BENKANOUN Yazid,C1.11
+Mercredi,11:20-12:50,SE096,ERO-M1,MOD037,Etude de Complexité,TD,ERO-M1-A-G1,YAGOUNI Mohammed,C2.04
+Mercredi,11:20-12:50,SE241,SPA-M2,MOD106,Plans d'expériences,Cours,SPA-M2-A-G1,BENZAMOUCHE Sabrina,CAM1
+Mercredi,11:20-12:50,SE134,MF-M2,MOD054,Statistique des Valeurs Extrémes,TD,MF-M2-A-G1,EL MAHDAOUI Assia,CAM2
+Mercredi,11:20-12:50,SE161,MSPRO-M2,MOD066,Analyse des séries chronologiques II,TP,MSPRO-M2-A-G1,HAMDI Fayçal,CAM3
+Mercredi,11:20-12:50,SE209,SD-M1,MOD091,Inférence bayésienne,Cours,SD-M1-A-G1,BOUCETTA Adel,E0.08
+Mercredi,11:20-12:50,SE078,EDP-M2,MOD031,Approfondissement d'un thème,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mercredi,13:00-14:30,SE192,ROMARIN-M2,MOD083,Management de l'Entreprise et Négociatio,Cours,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Mercredi,13:00-14:30,SE043,ACC-M1,MOD020,Anneaux et Modules 1,Cours,ACC-M1-A-G1,BOUCHENNA Rachid,C2.03
+Mercredi,13:00-14:30,SE227,SPA-M1,MOD099,Méthodes Mathématique pour la Statistiqu,Cours,SPA-M1-A-G1,EL MAHDAOUI Assia,C2.04
+Mercredi,13:00-14:30,SE122,MF-M2,MOD051,Anglais,Cours,MF-M2-A-G1,UNASSIGNED,CAM1
+Mercredi,13:00-14:30,SE020,2MIR-M2,MOD009,Coloration de graphes et Applications,TD,2MIR-M2-A-G1,ISSAADI Hayat,CAM2
+Mercredi,13:00-14:30,SE162,MSPRO-M2,MOD066,Analyse des séries chronologiques II,Cours,MSPRO-M2-A-G1,HAMDI Fayçal,CAM3
+Mercredi,13:00-14:30,SE210,SD-M1,MOD091,Inférence bayésienne,TD,SD-M1-A-G1,BOUCETTA Adel,E0.08
+Mercredi,13:00-14:30,SE147,MSPRO-M1,MOD060,Théories de la mesure et des probabilité,Cours,MSPRO-M1-A-G1,BELBACHIR Hacene,E1.01
+Mercredi,13:00-14:30,SE176,ROMARIN-M1,MOD075,Modélisation et étude approfondie de cas,Cours,ROMARIN-M1-A-G1,KANTOUR Nedjmeddine,E1.05
+Mercredi,13:00-14:30,SE011,2MIR-M1,MOD005,Technique de Résolution Prog Linéaire,TP,2MIR-M1-A-G1,NOURI Sarah,E2.02
+Mercredi,13:00-14:30,SE119,ERO-M2,MOD046,Simulation,TP,ERO-M2-A-G1,UNASSIGNED,E2.05
+Mercredi,13:00-14:30,SE079,EDP-M2,MOD031,Approfondissement d'un thème,TD,EDP-M2-A-G1,UNASSIGNED,E2.10
+Mercredi,14:40-16:10,SE193,ROMARIN-M2,MOD083,Management de l'Entreprise et Négociatio,TD,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Jeudi,08:00-09:30,SE030,2MIR-M2,MOD012,Gestion de Projets et de production,Cours,"2MIR-M2-A-G1, 2MIR-M2-A-G2",BOUDHAR Mourad,C1.11
+Jeudi,08:00-09:30,SE121,MF-M2,MOD050,Optimisation .Etud.Cas,TD,MF-M2-A-G1,MENNI Assia,C2.04
+Jeudi,08:00-09:30,SE013,2MIR-M1,MOD006,Optimisation Combinatoire,Cours,"2MIR-M1-A-G1, 2MIR-M1-A-G2",KAHOUL Nawel,C2.07
+Jeudi,08:00-09:30,SE050,ACC-M2,MOD022,Cryptography,TD,ACC-M2-A-G1,UNASSIGNED,CAM1
+Jeudi,08:00-09:30,SE045,ACC-M1,MOD020,Anneaux et Modules 1,Cours,ACC-M1-A-G1,BOUCHENNA Rachid,CAM2
+Jeudi,08:00-09:30,SE163,MSPRO-M2,MOD069,TIC,Cours,MSPRO-M2-A-G1,HAMDI Fayçal,CAM3
+Jeudi,08:00-09:30,SE114,ERO-M2,MOD043,Files d'attente,TD,ERO-M2-A-G1,ALIAT BILLEL,E0.06
+Jeudi,08:00-09:30,SE178,ROMARIN-M1,MOD076,Processus Stochastiques Approfondis,Cours,ROMARIN-M1-A-G1,CHAABANE Djamal,E0.08
+Jeudi,08:00-09:30,SE206,SD-M1,MOD089,Simulation,TP,SD-M1-A-G1,RIH Soumia,E2.02
+Jeudi,08:00-09:30,SE062,EDP-M2,MOD027,Semi-groupe et application,TD,EDP-M2-A-G1,UNASSIGNED,E2.10
+Jeudi,09:40-11:10,SE031,2MIR-M2,MOD012,Gestion de Projets et de production,TD,2MIR-M2-A-G1,BOUDHAR Mourad,C1.11
+Jeudi,09:40-11:10,SE120,MF-M2,MOD050,Optimisation .Etud.Cas,Cours,MF-M2-A-G1,MENNI Assia,C2.04
+Jeudi,09:40-11:10,SE014,2MIR-M1,MOD006,Optimisation Combinatoire,TD,2MIR-M1-A-G1,KAHOUL Nawel,C2.07
+Jeudi,09:40-11:10,SE046,ACC-M1,MOD020,Anneaux et Modules 1,TD,ACC-M1-A-G1,BOUCHENNA Rachid,CAM1
+Jeudi,09:40-11:10,SE135,MSPRO-M1,MOD058,Anglais,Cours,MSPRO-M1-A-G1,UNASSIGNED,CAM2
+Jeudi,09:40-11:10,SE149,MSPRO-M2,MOD063,SYS.DYN.CON.OPT,Cours,MSPRO-M2-A-G1,MIHOUBI Miloud,CAM3
+Jeudi,09:40-11:10,SE179,ROMARIN-M1,MOD076,Processus Stochastiques Approfondis,TD,ROMARIN-M1-A-G1,CHAABANE Djamal,E0.08
+Jeudi,09:40-11:10,SE211,SD-M1,MOD085,Modéles Linéaires,TD,SD-M1-A-G1,BENZAMOUCHE Sabrina,E1.06
+Jeudi,09:40-11:10,SE063,EDP-M2,MOD028,Éléments Finis,Cours,EDP-M2-A-G1,UNASSIGNED,E2.10
+Jeudi,11:20-12:50,SE194,ROMARIN-M2,MOD083,Management de l'Entreprise et Négociatio,TD,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Jeudi,11:20-12:50,SE040,ACC-M1,MOD019,Lang. C,TP,ACC-M1-A-G1,ELAROUSSI Mohammed,C2.03
+Jeudi,11:20-12:50,SE228,SPA-M1,MOD099,Méthodes Mathématique pour la Statistiqu,TD,SPA-M1-A-G1,EL MAHDAOUI Assia,C2.04
+Jeudi,11:20-12:50,SE015,2MIR-M1,MOD006,Optimisation Combinatoire,TD,2MIR-M1-A-G2,ISSAADI Hayat,C2.07
+Jeudi,11:20-12:50,SE008,2MIR-M1,MOD004,Théorie des jeux et de la Décision,TD,2MIR-M1-A-G1,KRIM-DEBIANE Fariza,C3.07
+Jeudi,11:20-12:50,SE054,ACC-M2,MOD024,Fields Arithmetic,TD,ACC-M2-A-G1,UNASSIGNED,CAM1
+Jeudi,11:20-12:50,SE127,MF-M2,MOD055,Finance 2,TD,MF-M2-A-G1,FOUKROUN Nadjiba,CAM2
+Jeudi,11:20-12:50,SE032,2MIR-M2,MOD014,TIC et accompagnement pédagogique,Cours,"2MIR-M2-A-G1, 2MIR-M2-A-G2",UNASSIGNED,CAM3
+Jeudi,11:20-12:50,SE085,EDP-M1,MOD034,Distribution1,TD,EDP-M1-A-G1,MAHOUI Sihem,E0.06
+Jeudi,11:20-12:50,SE180,ROMARIN-M1,MOD076,Processus Stochastiques Approfondis,TD,ROMARIN-M1-A-G1,CHAABANE Djamal,E0.08
+Jeudi,11:20-12:50,SE212,SD-M1,MOD085,Modéles Linéaires,TP,SD-M1-A-G1,BENZAMOUCHE Sabrina,E2.05
+Jeudi,11:20-12:50,SE064,EDP-M2,MOD028,Éléments Finis,TP,EDP-M2-A-G1,UNASSIGNED,E2.10
+Jeudi,13:00-14:30,SE195,ROMARIN-M2,MOD084,Préparation de Mémoires,Cours,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
+Jeudi,13:00-14:30,SE016,2MIR-M1,MOD007,Anglais,TD,2MIR-M1-A-G1,BENZAOUI Ilhem,C2.07
+Jeudi,13:00-14:30,SE058,ACC-M2,MOD024,Fields Arithmetic,TD,ACC-M2-A-G1,BENSEBA Boualem,CAM1
+Jeudi,13:00-14:30,SE029,2MIR-M2,MOD011,Combinatoire Enumérative et Algébrique I,TD,2MIR-M2-A-G1,BELBACHIR Hacene,CAM2
+Jeudi,13:00-14:30,SE150,MSPRO-M2,MOD063,SYS.DYN.CON.OPT,TD,MSPRO-M2-A-G1,MIHOUBI Miloud,CAM3
+Jeudi,13:00-14:30,SE177,ROMARIN-M1,MOD075,Modélisation et étude approfondie de cas,TD,ROMARIN-M1-A-G1,KANTOUR Nedjmeddine,E1.05
+Jeudi,13:00-14:30,SE072,EDP-M2,MOD030,Physique mathématique,TP,EDP-M2-A-G1,UNASSIGNED,E2.10
+Jeudi,14:40-16:10,SE196,ROMARIN-M2,MOD084,Préparation de Mémoires,TD,ROMARIN-M2-A-G1,UNASSIGNED,C1.11
