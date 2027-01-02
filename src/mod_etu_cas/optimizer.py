@@ -1,6 +1,7 @@
-"""Gurobi (gurobipy) weekly timetable optimizer for MOD.ETU.CAS.
+"""SQLite-backed weekly timetable optimizer for MOD.ETU.CAS.
 
-Supports two SQLite modes automatically:
+The separate optimizer_excel.py entry point reads the master workbook.
+This script reads SQLite:
   1. Normalized mode: reads SESSIONS_MASTER, SESSION_GROUPS,
      TEACHER_MODULE_ELIGIBILITY, TEACHER_AVAILABILITY, ROOM_AVAILABILITY,
      and ROOM_TYPE_COMPATIBILITY when SESSIONS_MASTER is populated.
@@ -15,18 +16,22 @@ Hard constraints:
   4. At most one session per student group and weekly (day, slot).
 
 Usage:
-    python optimizer.py --db docs/mod_etu_cas_provisoire.db --inspect
-    python optimizer.py --db docs/mod_etu_cas_provisoire.db --dry-run
-    python optimizer.py --db docs/mod_etu_cas_provisoire.db
-    python optimizer.py --db docs/mod_etu_cas_provisoire.db --specialty 2MIR-M1
-    python optimizer.py --db docs/mod_etu_cas_provisoire.db --export-csv timetable.csv
+    python optimizer.py --inspect
+    python optimizer.py --dry-run
+    python optimizer.py
+    python optimizer.py --specialty 2MIR-M1
+    python optimizer.py --export-csv timetable.csv
+
+For Excel input, run optimizer_excel.py instead.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sqlite3
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,8 +54,9 @@ class TimeSlot:
 class Room:
     id: str
     name: str
-    room_type: str | None  # None in provisional DB => compatible with any type
-    capacity: int | None   # None in provisional DB => capacity check skipped
+    room_type: str | None
+    capacity: int | None
+    compatible_session_types: frozenset[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -124,6 +130,99 @@ def find_database_in_docs(docs_dir: str | Path = "docs") -> Path:
     raise FileNotFoundError(
         f"No SQLite database ({', '.join(DB_EXTENSIONS)}) found in: {searched}"
     )
+
+
+def default_excel_path() -> Path:
+    """Return the project's initial master workbook path."""
+    return (
+        Path(__file__).resolve().parents[2]
+        / "docs"
+        / "database"
+        / "MOD_ETU_CAS_data_initiale_master.xlsx"
+    )
+
+
+def _normalize_header(value: object) -> str:
+    text = unicodedata.normalize("NFKD", str(value))
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _normalize_specialty_year(value: object) -> str:
+    text = unicodedata.normalize("NFKD", str(value))
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    text = re.sub(r"[\s_]+", "-", text.strip().upper())
+    return re.sub(r"-+", "-", text)
+
+
+def _read_excel_records(worksheet, required_headers: Iterable[str]) -> list[dict[str, object]]:
+    rows = worksheet.iter_rows(values_only=True)
+    header_row = next(rows, None)
+    if header_row is None:
+        raise ValueError(f"Excel sheet '{worksheet.title}' is empty.")
+
+    headers: dict[int, str] = {}
+    seen: set[str] = set()
+    for index, value in enumerate(header_row):
+        if value is None or not str(value).strip():
+            continue
+        key = _normalize_header(value)
+        if key in seen:
+            raise ValueError(
+                f"Excel sheet '{worksheet.title}' has duplicate column '{value}'."
+            )
+        seen.add(key)
+        headers[index] = key
+
+    missing = {
+        _normalize_header(header) for header in required_headers
+    } - seen
+    if missing:
+        raise ValueError(
+            f"Excel sheet '{worksheet.title}' is missing required columns: "
+            f"{', '.join(sorted(missing))}."
+        )
+
+    records: list[dict[str, object]] = []
+    for row in rows:
+        record = {
+            headers[index]: value
+            for index, value in enumerate(row)
+            if index in headers and value is not None and str(value).strip()
+        }
+        if record:
+            records.append(record)
+    return records
+
+
+def inspect_excel_workbook(excel_path: Path) -> list[str]:
+    """Print workbook sheets, row counts, and column headers."""
+    if not excel_path.is_file():
+        raise FileNotFoundError(f"Excel workbook not found: {excel_path}")
+
+    from openpyxl import load_workbook
+
+    workbook = load_workbook(excel_path, read_only=True, data_only=True)
+    try:
+        print(f"Workbook: {excel_path}")
+        for worksheet in workbook.worksheets:
+            header_row = next(
+                worksheet.iter_rows(min_row=1, max_row=1, values_only=True),
+                (),
+            )
+            headers = [str(value) for value in header_row if value is not None]
+            row_count = sum(
+                1
+                for row in worksheet.iter_rows(min_row=2, values_only=True)
+                if any(value is not None for value in row)
+            )
+            print(
+                f"- {worksheet.title} ({row_count} data rows): "
+                f"{', '.join(headers)}"
+            )
+        return workbook.sheetnames
+    finally:
+        workbook.close()
 
 
 def inspect_sqlite_schema(db_path: Path) -> list[str]:
@@ -415,12 +514,402 @@ def load_from_sqlite(
     )
 
 
+def _excel_text(value: object) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _excel_optional_int(value: object, sheet: str, column: str) -> int | None:
+    if value is None or not str(value).strip():
+        return None
+    try:
+        return int(float(value))
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"Excel sheet '{sheet}' has a non-integer value in '{column}': {value!r}."
+        ) from exc
+
+
+def _excel_yes_no(value: object) -> bool | None:
+    token = _normalize_header(value) if value is not None else ""
+    if token in {"oui", "yes", "y", "1", "true", "disponible", "available", "x"}:
+        return True
+    if token in {
+        "non",
+        "no",
+        "n",
+        "0",
+        "false",
+        "indisponible",
+        "unavailable",
+    }:
+        return False
+    return None
+
+
+def load_from_excel(
+    excel_path: Path,
+    specialty_filter: str | None = None,
+    include_saturday: bool = True,
+) -> ProblemData:
+    """Load timetable inputs from the initial master Excel workbook."""
+    if not excel_path.is_file():
+        raise FileNotFoundError(f"Excel workbook not found: {excel_path}")
+
+    from openpyxl import load_workbook
+
+    workbook = load_workbook(excel_path, read_only=True, data_only=True)
+    warnings: list[str] = []
+    try:
+        required_sheets = {
+            "TEACHER_MASTER": ("Teacher_ID", "Nom", "Prénom"),
+            "GROUPES": ("Group_ID", "Niveau", "Effectif"),
+            "SALLES": ("Salle", "Capacité", "Type", "Séances compatibles (Cours/TD/TP)"),
+            "CRENEAUX": ("Créneau", "Heures"),
+            "ELIGIBILITE": ("Teacher_ID", "Module_ID", "Cours (oui/non)", "TD (oui/non)", "TP (oui/non)"),
+            "DISPONIBILITE_ENS": ("Teacher_ID", "Jour"),
+            "REF_SEANCES_ANCIENNES": (
+                "Session_ID",
+                "Niveau",
+                "Module_ID",
+                "Module",
+                "Type",
+                "Jour actuel",
+                "Créneau actuel",
+                "Salle actuelle",
+                "Teacher_ID",
+            ),
+            "REF_GROUPES_ANCIENS": ("Session_ID", "Group_ID"),
+        }
+        missing_sheets = sorted(set(required_sheets) - set(workbook.sheetnames))
+        if missing_sheets:
+            raise ValueError(
+                "Excel workbook is missing required sheets: "
+                + ", ".join(missing_sheets)
+            )
+
+        sheet_data = {
+            name: _read_excel_records(workbook[name], headers)
+            for name, headers in required_sheets.items()
+        }
+
+        slot_records = sheet_data["CRENEAUX"]
+        period_to_num: dict[str, int] = {}
+        slot_nums: set[int] = set()
+        for row in slot_records:
+            slot_num = _excel_optional_int(row.get("creneau"), "CRENEAUX", "Créneau")
+            period = _excel_text(row.get("heures"))
+            if slot_num is None or period is None:
+                continue
+            if slot_num in slot_nums or period in period_to_num:
+                raise ValueError("CRENEAUX contains duplicate slot numbers or periods.")
+            slot_nums.add(slot_num)
+            period_to_num[period] = slot_num
+        if not period_to_num:
+            raise ValueError("No usable time slots were found in the CRENEAUX sheet.")
+
+        days = DEFAULT_DAYS if include_saturday else DEFAULT_DAYS[:-1]
+        timeslots = [
+            TimeSlot(
+                id=_make_slot_id(day, slot_num),
+                day=day,
+                slot_num=slot_num,
+                period=period,
+                penalty=_slot_penalty(day, slot_num),
+            )
+            for day in days
+            for period, slot_num in period_to_num.items()
+        ]
+
+        groups: list[Group] = []
+        group_by_id: dict[str, Group] = {}
+        for row in sheet_data["GROUPES"]:
+            group_id = _excel_text(row.get("groupid"))
+            specialty_year = _excel_text(row.get("niveau"))
+            if group_id is None:
+                continue
+            if specialty_year is None:
+                raise ValueError(
+                    f"GROUPES has no Niveau for group '{group_id}'."
+                )
+            group = Group(
+                id=group_id,
+                name=_excel_text(row.get("groupe")) or group_id,
+                specialty_year_id=_normalize_specialty_year(specialty_year),
+                size=_excel_optional_int(row.get("effectif"), "GROUPES", "Effectif"),
+            )
+            if group_id in group_by_id:
+                raise ValueError(f"Duplicate Group_ID in GROUPES: '{group_id}'.")
+            groups.append(group)
+            group_by_id[group_id] = group
+        if any(group.size is None for group in groups):
+            warnings.append(
+                "GROUPES.Effectif is blank for some groups; room capacity checks "
+                "cannot use those group sizes."
+            )
+
+        rooms: list[Room] = []
+        for row in sheet_data["SALLES"]:
+            room_id = _excel_text(row.get("salle"))
+            if room_id is None:
+                continue
+            capacity = _excel_optional_int(row.get("capacite"), "SALLES", "Capacité")
+            room_type = _excel_text(row.get("type"))
+            compatibility_text = _excel_text(
+                row.get("seancescompatiblescoursdtdtp")
+            )
+            compatible_types = None
+            if compatibility_text is not None:
+                normalized = _normalize_header(compatibility_text)
+                found = set(re.findall(r"cours|td|tp", normalized))
+                compatible_types = frozenset(
+                    {"cours": "Cours", "td": "TD", "tp": "TP"}[value]
+                    for value in found
+                )
+                if not compatible_types:
+                    warnings.append(
+                        f"Unrecognized room compatibility value for '{room_id}': "
+                        f"{compatibility_text!r}."
+                    )
+            rooms.append(
+                Room(
+                    id=room_id,
+                    name=room_id,
+                    room_type=room_type,
+                    capacity=capacity,
+                    compatible_session_types=compatible_types,
+                )
+            )
+        if any(room.capacity is None for room in rooms):
+            warnings.append(
+                "SALLES.Capacité is blank for some rooms; capacity constraints are "
+                "skipped where group sizes are unavailable."
+            )
+        if any(
+            room.room_type is None or room.compatible_session_types is None
+            for room in rooms
+        ):
+            warnings.append(
+                "SALLES.Type or session compatibility is blank for some rooms; "
+                "strict room compatibility cannot be fully enforced."
+            )
+
+        teacher_unavailable: dict[str, set[str]] = defaultdict(set)
+        unknown_availability_values: set[str] = set()
+        for row in sheet_data["DISPONIBILITE_ENS"]:
+            teacher_id = _excel_text(row.get("teacherid"))
+            day = _excel_text(row.get("jour"))
+            if teacher_id is None or day not in days:
+                continue
+            for period, slot_num in period_to_num.items():
+                available = _excel_yes_no(row.get(_normalize_header(period)))
+                if available is False:
+                    teacher_unavailable[teacher_id].add(_make_slot_id(day, slot_num))
+                elif available is None:
+                    marker = _excel_text(row.get(_normalize_header(period)))
+                    if marker is not None:
+                        unknown_availability_values.add(marker)
+        if unknown_availability_values:
+            warnings.append(
+                "Unrecognized teacher availability values were ignored: "
+                + ", ".join(sorted(unknown_availability_values))
+            )
+        if not sheet_data["DISPONIBILITE_ENS"]:
+            warnings.append(
+                "DISPONIBILITE_ENS has no entries; no teacher availability "
+                "restrictions are applied."
+            )
+
+        teachers: list[Teacher] = []
+        teacher_ids: set[str] = set()
+        for row in sheet_data["TEACHER_MASTER"]:
+            teacher_id = _excel_text(row.get("teacherid"))
+            if teacher_id is None:
+                continue
+            first_name = _excel_text(row.get("prenom"))
+            last_name = _excel_text(row.get("nom"))
+            name = " ".join(part for part in (last_name, first_name) if part)
+            teachers.append(
+                Teacher(
+                    id=teacher_id,
+                    name=name or teacher_id,
+                    unavailable_slots=frozenset(
+                        teacher_unavailable.get(teacher_id, ())
+                    ),
+                )
+            )
+            teacher_ids.add(teacher_id)
+
+        eligible_by_module_type: dict[tuple[str, str], set[str]] = defaultdict(set)
+        for row in sheet_data["ELIGIBILITE"]:
+            teacher_id = _excel_text(row.get("teacherid"))
+            module_id = _excel_text(row.get("moduleid"))
+            if teacher_id is None or module_id is None:
+                continue
+            for session_type, column in (
+                ("Cours", "coursouinon"),
+                ("TD", "tdouinon"),
+                ("TP", "tpouinon"),
+            ):
+                if _excel_yes_no(row.get(column)) is True:
+                    eligible_by_module_type[(module_id, session_type)].add(teacher_id)
+        if not sheet_data["ELIGIBILITE"]:
+            warnings.append(
+                "ELIGIBILITE has no entries; current REF_SEANCES_ANCIENNES "
+                "Teacher_ID values are retained as provisional fixed assignments."
+            )
+
+        groups_by_session: dict[str, set[str]] = defaultdict(set)
+        for row in sheet_data["REF_GROUPES_ANCIENS"]:
+            session_id = _excel_text(row.get("sessionid"))
+            group_id = _excel_text(row.get("groupid"))
+            if session_id is None or group_id is None:
+                continue
+            if group_id not in group_by_id:
+                raise ValueError(
+                    f"REF_GROUPES_ANCIENS references unknown Group_ID '{group_id}'."
+                )
+            groups_by_session[session_id].add(group_id)
+
+        filter_key = (
+            _normalize_specialty_year(specialty_filter)
+            if specialty_filter is not None
+            else None
+        )
+        sessions: list[Session] = []
+        missing_group_links: list[str] = []
+        missing_teacher_count = 0
+        skipped_saturday_count = 0
+        for row in sheet_data["REF_SEANCES_ANCIENNES"]:
+            session_id = _excel_text(row.get("sessionid"))
+            module_id = _excel_text(row.get("moduleid"))
+            module_name = _excel_text(row.get("module"))
+            specialty_value = _excel_text(row.get("niveau"))
+            session_type = _excel_text(row.get("type"))
+            day = _excel_text(row.get("jouractuel"))
+            period = _excel_text(row.get("creneauactuel"))
+            preferred_room = _excel_text(row.get("salleactuelle"))
+            reference_teacher_id = _excel_text(row.get("teacherid"))
+
+            if not all(
+                (session_id, module_id, module_name, specialty_value, session_type)
+            ):
+                raise ValueError(
+                    "REF_SEANCES_ANCIENNES contains a row missing session, module, "
+                    "specialty, or session type data."
+                )
+            specialty_year = _normalize_specialty_year(specialty_value)
+            if filter_key is not None and specialty_year != filter_key:
+                continue
+            if day not in days:
+                if day == "Samedi" and not include_saturday:
+                    skipped_saturday_count += 1
+                    continue
+                raise ValueError(
+                    f"Unknown day '{day}' in reference session '{session_id}'."
+                )
+            if session_type not in {"Cours", "TD", "TP"}:
+                raise ValueError(
+                    f"Unknown session type '{session_type}' in '{session_id}'."
+                )
+
+            group_ids = tuple(sorted(groups_by_session.get(session_id, ())))
+            if not group_ids:
+                missing_group_links.append(session_id)
+
+            eligible_teachers = tuple(
+                sorted(eligible_by_module_type.get((module_id, session_type), ()))
+            )
+            if not eligible_teachers and reference_teacher_id:
+                eligible_teachers = (reference_teacher_id,)
+            if not eligible_teachers:
+                missing_teacher_count += 1
+
+            slot_num = period_to_num.get(period) if period is not None else None
+            if period is not None and slot_num is None:
+                warnings.append(
+                    f"Unknown reference period '{period}' in '{session_id}'; "
+                    "no preferred time slot is used."
+                )
+            sessions.append(
+                Session(
+                    id=session_id,
+                    module_id=module_id,
+                    module_name=module_name,
+                    specialty_year_id=specialty_year,
+                    session_type=session_type,
+                    groups=group_ids,
+                    eligible_teachers=eligible_teachers,
+                    preferred_room=preferred_room,
+                    preferred_slot=(
+                        _make_slot_id(day, slot_num) if slot_num is not None else None
+                    ),
+                )
+            )
+
+        if missing_group_links:
+            warnings.append(
+                f"{len(missing_group_links)} reference session(s) have no "
+                "REF_GROUPES_ANCIENS links; group conflict checks cannot cover them."
+            )
+        if missing_teacher_count:
+            warnings.append(
+                f"{missing_teacher_count} session(s) have no assigned or eligible "
+                "teacher and will be scheduled as UNASSIGNED."
+            )
+        if skipped_saturday_count:
+            warnings.append(
+                f"{skipped_saturday_count} Saturday reference session(s) were "
+                "excluded by --no-saturday."
+            )
+        if not rooms:
+            raise ValueError("No rooms were found in the SALLES sheet.")
+        if not sessions:
+            raise ValueError("No reference sessions matched the requested specialty.")
+
+        unknown_session_teachers = sorted(
+            {
+                teacher_id
+                for session in sessions
+                for teacher_id in session.eligible_teachers
+                if teacher_id not in teacher_ids
+            }
+        )
+        if unknown_session_teachers:
+            warnings.append(
+                f"{len(unknown_session_teachers)} teacher ID(s) used by sessions "
+                "are missing from TEACHER_MASTER."
+            )
+
+        return ProblemData(
+            mode="EXCEL (REF_SEANCES_ANCIENNES)",
+            sessions=sessions,
+            rooms=rooms,
+            teachers=teachers,
+            groups=groups,
+            timeslots=timeslots,
+            room_type_compat={},
+            unavailable_room_slots={},
+            warnings=warnings,
+        )
+    finally:
+        workbook.close()
+
+
 def _is_room_compatible(
     room: Room,
     session: Session,
     group_by_id: dict[str, Group],
     room_type_compat: dict[str, set[str]],
 ) -> bool:
+    if (
+        room.compatible_session_types is not None
+        and session.session_type not in room.compatible_session_types
+    ):
+        return False
+
     if room.room_type is not None and room_type_compat:
         allowed = room_type_compat.get(room.room_type, set())
         if session.session_type not in allowed:
@@ -804,7 +1293,7 @@ def export_csv(schedule: list[dict[str, str]], path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="MOD.ETU.CAS weekly timetable optimizer (Gurobi)."
+        description="MOD.ETU.CAS weekly timetable optimizer (SQLite input)."
     )
     parser.add_argument(
         "--db",
@@ -820,7 +1309,7 @@ def main() -> None:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Load and validate database inputs without invoking Gurobi.",
+        help="Load and validate database inputs without invoking the optimizer.",
     )
     parser.add_argument(
         "--specialty",

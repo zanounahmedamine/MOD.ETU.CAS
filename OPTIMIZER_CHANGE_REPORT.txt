@@ -66,6 +66,7 @@ constraints.
 PuLP was added to requirements.txt:
 
     pulp>=3.0,<4.0
+    openpyxl>=3.1,<4.0
 
 
 2.6 CSV Export
@@ -85,6 +86,26 @@ The export includes:
 - Participating groups
 - Teacher
 - Room
+
+2.7 Separate Input Versions
+
+The optimizer now has two separate command-line files:
+
+- optimizer.py reads the SQLite database.
+- optimizer_excel.py reads the Excel master workbook.
+
+Both use the same timetable-solving logic. The Excel version reads the
+reference sessions and their explicit group links from the workbook.
+
+Excel commands:
+    python src/mod_etu_cas/optimizer_excel.py --dry-run
+    python src/mod_etu_cas/optimizer_excel.py --export-csv timetable.csv
+
+Use a different workbook without editing Python code:
+    python src/mod_etu_cas/optimizer_excel.py --excel "C:\path\to\your_data.xlsx"
+
+The workbook may contain different records and row counts, but must retain the
+recognized sheet names and required column headers. Extra columns are ignored.
 
 
 3. VERIFIED RESULTS
@@ -109,6 +130,14 @@ test.
 
 The full-faculty run was also verified under Python 3.13 using PuLP 3.3.2.
 
+The Excel version loaded the workbook's 241 sessions, 20 rooms, 276 teachers,
+18 groups, and 36 weekly slots. CBC returned an optimal 241-session timetable
+and wrote the test CSV successfully.
+
+The Excel version also loaded the mock workbook at
+MOD_ETU_CAS_mock_data_master.xlsx (24 sessions, 7 rooms, 10 teachers, 5 groups)
+and returned an optimal 24-session timetable without code changes.
+
 CSV export was tested successfully for a 16-session specialty timetable.
 
 
@@ -128,6 +157,11 @@ The provisional database is not yet fully normalized:
 
 These limitations come from incomplete source data, not from the solver.
 
+The workbook also has blank group sizes, room capacities/types, teacher
+availability, and eligibility cells. The Excel version reports these gaps
+instead of filling them with invented values; recorded reference teachers are
+retained as provisional fixed assignments when present.
+
 
 5. OPTIMIZER LIMITATIONS
 
@@ -143,26 +177,30 @@ These limitations come from incomplete source data, not from the solver.
 6. FILES CHANGED
 
 - src/mod_etu_cas/optimizer.py
+- src/mod_etu_cas/optimizer_excel.py
 - requirements.txt
 - OPTIMIZER_CHANGE_REPORT.txt
 
 
 7. EXAMPLES
 
-Optimize the full faculty:
+Optimize from the SQLite database:
     python src/mod_etu_cas/optimizer.py
 
+Optimize from the Excel workbook:
+    python src/mod_etu_cas/optimizer_excel.py
+
 Optimize one specialty:
-    python src/mod_etu_cas/optimizer.py --specialty 2MIR-M1
+    python src/mod_etu_cas/optimizer_excel.py --specialty 2MIR-M1
 
 Exclude Saturday:
-    python src/mod_etu_cas/optimizer.py --no-saturday
+    python src/mod_etu_cas/optimizer_excel.py --no-saturday
 
 Set a 120-second solver limit:
-    python src/mod_etu_cas/optimizer.py --time-limit 120
+    python src/mod_etu_cas/optimizer_excel.py --time-limit 120
 
 Optimize and export:
-    python src/mod_etu_cas/optimizer.py --time-limit 120 --export-csv timetable.csv
+    python src/mod_etu_cas/optimizer_excel.py --time-limit 120 --export-csv timetable.csv
 
 
 8. REMAINING WORK
